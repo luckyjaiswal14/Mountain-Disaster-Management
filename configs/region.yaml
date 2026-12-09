@@ -1,0 +1,13 @@
+# Study region configuration.
+# The bounding box is an APPROXIMATE PLACEHOLDER for Rudraprayag district.
+# Replace it with the real district boundary (Survey of India / GADM / Bhuvan) in M0/M2.
+region:
+  name: rudraprayag_placeholder
+  bbox: {lat_min: 30.2, lat_max: 30.9, lon_min: 78.8, lon_max: 79.4}
+  cell_size_km: 1.0
+sample_data:
+  seed: 42
+  n_days: 1095
+  start_date: "2020-01-01"
+  negatives_per_positive: 5
+data_mode_default: synthetic
