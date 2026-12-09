@@ -1,4 +1,4 @@
-# Early Disaster Prediction System for Mountain Regions (Uttarakhand prototype)
+# Early Disaster Prediction System for Mountain Regions Using Anthropogenic and Environmental Indicators
 
 Landslide risk prediction from environmental and anthropogenic indicators, with a FastAPI backend and a React + Leaflet dashboard.
 
