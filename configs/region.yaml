@@ -1,3 +1,4 @@
+# SYNTHETIC-FIXTURE CONFIG ONLY. The real study region is defined in configs/real_data.yaml.
 # Study region configuration.
 # The bounding box is an APPROXIMATE PLACEHOLDER for Rudraprayag district.
 # Replace it with the real district boundary (Survey of India / GADM / Bhuvan) in M0/M2.

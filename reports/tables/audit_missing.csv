@@ -1,0 +1,4 @@
+source,via,n,event_date,lat,lon,district,state,location_accuracy_km,trigger_raw,description,district_code_raw
+GSI_Bhusanket,shared_repo,728,0 (0%),0 (0%),0 (0%),262 (36%),0 (0%),728 (100%),728 (100%),0 (0%),82 (11%)
+NASA_GLC,direct,277,0 (0%),0 (0%),0 (0%),35 (13%),0 (0%),19 (7%),18 (6%),0 (0%),277 (100%)
+NASA_GLC,shared_repo,253,0 (0%),0 (0%),0 (0%),171 (68%),0 (0%),253 (100%),253 (100%),0 (0%),253 (100%)

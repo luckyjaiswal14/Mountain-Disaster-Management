@@ -1,0 +1,321 @@
+% Self-contained IEEE-format manuscript. All figures are drawn with TikZ/pgfplots and the bibliography is inline.
+% Compile with pdfLaTeX (two passes). No external files are required.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,calc,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\definecolor{mNavy}{HTML}{1B365D}
+\definecolor{mTeal}{HTML}{2A9D8F}
+\definecolor{mPurple}{HTML}{8E6BBF}
+\definecolor{mAmber}{HTML}{E9A23B}
+\definecolor{mRed}{HTML}{C0504D}
+\definecolor{mSlate}{HTML}{64748B}
+\pgfplotsset{every axis/.append style={font=\scriptsize,tick label style={font=\scriptsize},label style={font=\scriptsize},legend style={font=\scriptsize,inner sep=1.5pt,draw=mSlate!40}}}
+\renewcommand{\arraystretch}{1.05}
+% confusion-matrix macro: title, TN, FP, FN, TP
+\newcommand{\cmx}[5]{%
+\begin{tikzpicture}[baseline=(current bounding box.north),x=1cm,y=1cm]
+\node[font=\footnotesize\bfseries,text=mNavy] at (1.25,2.35) {#1};
+\node[font=\scriptsize,text=mSlate] at (0.65,1.9) {No event};
+\node[font=\scriptsize,text=mSlate] at (1.85,1.9) {Event};
+\node[font=\scriptsize,text=mSlate,rotate=90] at (-0.35,1.25) {Event};
+\node[font=\scriptsize,text=mSlate,rotate=90] at (-0.35,0.2) {No event};
+\node[draw=white,line width=1.5pt,fill=mRed!22,minimum width=1.2cm,minimum height=1.05cm,font=\normalsize\bfseries] at (0.65,1.25) {#4};
+\node[draw=white,line width=1.5pt,fill=mTeal!30,minimum width=1.2cm,minimum height=1.05cm,font=\normalsize\bfseries] at (1.85,1.25) {#5};
+\node[draw=white,line width=1.5pt,fill=mTeal!30,minimum width=1.2cm,minimum height=1.05cm,font=\normalsize\bfseries] at (0.65,0.2) {#2};
+\node[draw=white,line width=1.5pt,fill=mRed!22,minimum width=1.2cm,minimum height=1.05cm,font=\normalsize\bfseries] at (1.85,0.2) {#3};
+\end{tikzpicture}}
+
+\begin{document}
+\title{Early Disaster Prediction System for Mountain Regions Using Anthropogenic and Environmental Indicators}
+\author{
+\IEEEauthorblockN{Lucky Jaiswal}
+\IEEEauthorblockA{Dept.\ of Computer Science and Engineering\\Graphic Era (Deemed to be University)\\Dehradun, Uttarakhand, India\\work.luckyjaiswal@gmail.com}
+\and
+\IEEEauthorblockN{Ojas Tyagi}
+\IEEEauthorblockA{Dept.\ of Computer Science and Engineering\\Graphic Era (Deemed to be University)\\Dehradun, Uttarakhand, India\\work.ojastyagi@gmail.com}
+\and
+\IEEEauthorblockN{Divyanshu Tomer}
+\IEEEauthorblockA{Dept.\ of Computer Science and Engineering\\Graphic Era (Deemed to be University)\\Dehradun, Uttarakhand, India\\divyanshutomar613@gmail.com}
+}
+\maketitle
+
+\begin{abstract}
+Landslides recurrently disrupt transport and settlements across Uttarakhand, yet operational early-warning practice still relies largely on rainfall intensity--duration thresholds, while most machine-learning studies employ static susceptibility layers. The present study investigates whether supervised classifiers can discriminate documented landslide days from sampled non-event days more effectively than published rainfall thresholds when two recognised sources of optimism, label leakage and reporting bias, are explicitly controlled. A de-duplicated inventory (1{,}258 raw records, 719 unique) was used to construct a panel of 461 events and 2{,}171 sampled non-events (17.5\% events) described by IMERG rainfall, terrain, vegetation and land-cover predictors. Five classifiers (Random Forest, XGBoost, a multilayer perceptron, LightGBM and Extra Trees) were evaluated on a grouped 70/30 hold-out in which entire 10~km blocks are withheld. The classifiers attained a PR-AUC of 0.57--0.65 and a ROC-AUC of 0.82--0.85, compared with 0.49 for the Kanungo--Sharma rainfall threshold. With the decision threshold fixed on training data alone, the highest overall accuracy was 0.876 (95\% CI 0.840--0.918; LightGBM), against 0.825 for the majority-class rule, and balanced accuracy ranged from 0.62 to 0.69; accuracy is therefore interpreted jointly with PR-AUC, balanced accuracy and confusion matrices. Rainfall variables account for most of the discriminative signal, whereas road and settlement indicators yielded no demonstrable improvement. The findings are exploratory and characterise a sampled panel rather than operational risk.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Landslide occurrence, rainfall thresholds, ensemble learning, spatial cross-validation, reporting bias, Himalaya.
+\end{IEEEkeywords}
+
+\FloatBarrier
+\section{Introduction}
+Rainfall-triggered landslides and flash floods recur each monsoon in the Himalayan states, damaging highways, settlements and lives; the 2013 Kedarnath disaster remains a prominent example~\cite{dixit2024}. Early-warning practice has traditionally relied on rainfall intensity--duration thresholds, which indicate \emph{when} precipitation becomes anomalous~\cite{kanungo2014,sahabera2024}, whereas susceptibility mapping indicates \emph{where} slopes are predisposed to failure. Recent work augments such approaches with machine learning (ML) and satellite-derived terrain, land-cover and human-activity indicators~\cite{lu2024,chauhan2025,ali2024,zhao2024}.
+
+Two methodological difficulties complicate any claim of improvement. First, landslide catalogues are compiled from reports, so road and settlement variables may appear informative merely because they predict where events are \emph{recorded}. Second, indicators computed after an event may encode the event itself, since a slope failure removes vegetation. Studies that do not address these issues, or that rely on random train/test partitions of spatially autocorrelated data, are prone to optimistic performance estimates.
+
+The present study therefore addresses the following research question: \emph{do ML classifiers supplied with rainfall, terrain, vegetation and land-cover indicators discriminate documented landslide days from sampled non-event days more effectively than published rainfall thresholds when the test data are spatially separated from the training data?} The task is formulated as event-day classification; no forecasting lead time is claimed. The principal contributions are as follows:
+\begin{enumerate}
+\item an audited, de-duplicated and dated Garhwal inventory, processed under seven leakage controls;
+\item a controlled comparison of five ML classifiers with published rainfall thresholds under spatial-block cross-validation and a grouped 70/30 hold-out, with block-bootstrap confidence intervals;
+\item a transparent treatment of accuracy as a performance measure under class imbalance, including the majority-class reference, training-only threshold selection, and complementary metrics (PR-AUC, balanced accuracy, confusion matrices).
+\end{enumerate}
+The remainder of the paper is organised as follows. Section~II reviews the literature, Section~III states the problem and objectives, Section~IV describes the methodology, Section~V presents and discusses the results, and Section~VI concludes and outlines future work.
+
+\FloatBarrier
+\section{Literature Review}
+Table~\ref{tab:lit} summarises the fifteen sources on which this study builds. Entries marked $\dagger$ were abstracted from the abstract or publisher page read during preparation of this manuscript; entries marked $\ddagger$ could not be re-read in full and are described only at the level of their titles and of how they are used here (details not verified). The research-gap column is the authors' own judgement relative to this study.
+\begin{table*}[!t]
+\caption{Summary of the Reviewed Literature. $\dagger$: Abstract or Publisher Page Read; $\ddagger$: Details Not Verified (Title-Level Only).}
+\label{tab:lit}
+\centering\fontsize{6.2}{7.2}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.7cm}}
+\toprule
+Paper \& Author & Problem Statement & Methodology & Findings \& Conclusions & Research Gap\\\midrule
+Kanungo \& Sharma~\cite{kanungo2014} $\ddagger$ & Rainfall thresholds for shallow landslides, Chamoli--Joshimath, Garhwal & Intensity--duration threshold from 128 landslides (2009--2012), as recorded in the earlier reading & $I=1.82\,D^{-0.23}$; 0.87 mm/h at $\le$24 h & No skill score in the sources read; rainfall only, no terrain or human indicators\\
+Saha \& Bera~\cite{sahabera2024} $\ddagger$ & Rainfall thresholds for shallow landslides in four Garhwal districts & Lower-bound threshold equation by quantile regression & Threshold equation reported; no skill score in the sources read & Rainfall only; no ML comparison or spatial validation\\
+Dixit et al.~\cite{dixit2024} $\dagger$ & Intensity--duration thresholds for debris-flow early warning in the Himalaya, where sub-daily rainfall is hard to forecast & Hourly WRF rainfall (1.8 km) drives a spatio-temporal debris-flow model calibrated on the 2013 Kedarnath event; parametric runs give thresholds & WRF with the debris-flow model could set thresholds for early warning; the abstract reports no numbers & Single catchment and event; physics-based, so no data-driven classifier or statistical validation\\
+Brunetti et al.~\cite{brunetti2021} $\dagger$ & Whether satellite rainfall can support landslide early warning in poorly gauged India & 197 landslides (2007--2019); IMERG, SM2RAIN-ASCAT, merged product and gauge data; event thresholds, 70/30 random split, skill scores and ROC & Satellite products outperformed gauges; merged product best; satellite products overestimated rainy days; not yet suited to local warning & Rainfall only; random split; no terrain, land-cover or anthropogenic predictors\\
+Chauhan et al.~\cite{chauhan2025} $\dagger$ & Landslide susceptibility of Uttarakhand & Bivariate analysis, multi-criteria decision making, RF and XGBoost; 16 factors incl.\ geomorphons & 18.47\% of area in high/very-high zones; RF and XGBoost performed best; abstract gives no metrics & Static susceptibility; no dated events or rainfall trigger; validation details not in the abstract\\
+Saha et al.~\cite{saha2020} $\dagger$ & Landslide susceptibility, Rudraprayag district & ANN, SVM, RF, LR and 11 ensembles; 16 factors; 70/30 split & Best ensemble AUC 87.83\% (training) and 93.98\% (testing); altitude and drainage density most influential & Static map, undated events; random split may leak spatial information\\
+Zhang et al.~\cite{zhang2024pu} $\dagger$ & Unrecorded areas treated as non-landslide in Chamoli & Positive-unlabeled RF, KNN and DT; 11 factors; spatial train/test split & PU learning raised AUC and recall over binary classification; human activity increases risk; no numbers in the abstract & Susceptibility map only; no temporal or rainfall trigger\\
+Lu et al.~\cite{lu2024} $\dagger$ & Review of ML in landslide susceptibility research & 146 studies to 2024; sample selection, factors, models, interpretability & Factor system and sampling strongly affect accuracy; no consensus on the best model; interpretability and spatial heterogeneity remain open & Review; does not test leakage, reporting bias or threshold baselines\\
+Ju et al.~\cite{ju2024} $\dagger$ & Susceptibility mapping, Nyingchi (Tibet) & Hybrid CNN--BiLSTM with attention; 949 landslides; compared with six other models & Accuracy 90.12\%; feature selection effect inconsistent & Static, outside Himalaya; balanced sampling (earlier reading), so accuracy is not comparable here\\
+Ali et al.~\cite{ali2024} $\ddagger$ & High-resolution landslide mapping, temporal variation and vegetation recovery (title-level) & Not verified & Not verified & Used here only as evidence that land-cover change matters; no gap claim made\\
+Zhao et al.~\cite{zhao2024} $\ddagger$ & Dynamic susceptibility with land-use change in an urban expansion area (title-level) & Not verified & Not verified & Used here only to motivate time-varying land cover; no gap claim made\\
+Dornik et al.~\cite{dornik2022} $\ddagger$ & Influence of sampling design on susceptibility models (title-level) & Not verified & Not verified; cited for the point that non-landslide sampling affects results & No claim beyond the title\\
+Roberts et al.~\cite{roberts2017} $\ddagger$ & Cross-validation for data with spatial, temporal or hierarchical structure (title-level) & Not verified & Not verified; cited for blocked validation under dependence & General methodology; not landslide-specific\\
+Juang et al.~\cite{juang2019} $\dagger$ & Inconsistent landslide reporting limits global inventories & NASA GLC extended by citizen-science reports (COOLR); first 13 months evaluated & 162 new events from 49 contributors in 37 countries; authors call results preliminary & Reporting bias not removed; no predictive evaluation\\
+Kirschbaum et al.~\cite{kirschbaum2015} $\ddagger$ & Spatial and temporal analysis of a global landslide catalogue (title-level) & Not verified & Not verified; cited for report-based catalogue construction & No claim beyond the title\\
+\bottomrule
+\end{tabular}
+\end{table*}
+ML-based susceptibility mapping has expanded with remote-sensing and GIS data~\cite{lu2024}. Himalayan studies commonly apply Random Forest (RF) and XGBoost to static slope, drainage and land-cover layers~\cite{chauhan2025,saha2020,zhang2024pu}, whereas rainfall thresholds have been derived for Garhwal~\cite{kanungo2014,sahabera2024} and supported by satellite-rainfall~\cite{brunetti2021} and physics-based~\cite{dixit2024} analyses. Across Table~\ref{tab:lit} three gaps recur: static maps or rainfall-only rules are used in isolation; random partitions of spatially autocorrelated data may leak information~\cite{saha2020,roberts2017}, and the choice of non-landslide samples influences results~\cite{dornik2022}; and report-based catalogues inherit uneven reporting~\cite{kirschbaum2015,juang2019}. Among the sources consulted, none combined dated Garhwal events, a road-reporting control, spatial validation and a rainfall-threshold baseline; this observation is confined to those sources and would require a systematic search to substantiate. The present results are positioned against the reported figures in Section~V-E (Table~\ref{tab:cmp}), which lists numerical values only and does not repeat Table~\ref{tab:lit}.
+
+\FloatBarrier
+\section{Problem Statement \& Objectives}
+Rainfall thresholds and static susceptibility maps do not capture gradual anthropogenic change on slopes, and catalogue-based models may learn \emph{where landslides are reported} rather than \emph{where slopes fail}. An evaluation is therefore required that separates genuine discriminative skill from leakage, spatial autocorrelation and label bias. The objectives are to: (1) derive open satellite and map-based indicators, with a 30-day gap imposed on optical indices; (2) construct an auditable, dated panel for Garhwal; (3) implement threshold, road-only and logistic baselines and train five ML classifiers; (4) validate spatially, with bootstrap intervals, and examine the dependence of performance on reporting bias; and (5) provide a research dashboard prototype, explicitly not an alerting system.
+
+\FloatBarrier
+\section{Methodology}
+\subsection{Overview of the Pipeline}
+Fig.~\ref{fig:arch} summarises the five stages: inventory audit, feature extraction with temporal gaps, non-event sampling, baseline and model training, and block-wise validation.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[b/.style={draw=mNavy,rounded corners=2pt,align=center,font=\scriptsize,minimum height=10mm,text width=1.25cm,fill=mNavy!8},a/.style={-{Stealth[length=1.6mm]},thick,mNavy}]
+\node[b] (a) at (0,0) {1.~Inventory audit and de-duplication};
+\node[b,right=2.5mm of a] (b) {2.~Rainfall, terrain, vegetation, land cover};
+\node[b,right=2.5mm of b] (c) {3.~Non-event sampling (1:5)};
+\node[b,right=2.5mm of c] (d) {4.~Baselines and five ML models};
+\node[b,right=2.5mm of d,fill=mTeal!22,draw=mTeal] (e) {5.~Block-wise validation, CIs};
+\draw[a](a)--(b);\draw[a](b)--(c);\draw[a](c)--(d);\draw[a](d)--(e);
+\end{tikzpicture}
+\caption{Overview of the study pipeline.}\label{fig:arch}
+\end{figure}
+
+\subsection{Study Area and Data}
+\textbf{Study area and inventory.} The study area is the Garhwal division of Uttarakhand, with Rudraprayag district reserved as a held-out region for a transfer test. Events were drawn from the NASA Global Landslide Catalog/COOLR~\cite{juang2019,kirschbaum2015} and from a shared repository of Himalayan records whose licence remains to be verified (permission pending). The raw file contains 1{,}258 records, of which 719 are unique after de-duplication; 461 pooled Garhwal events form 331 independent date$\times$10~km clusters, and a single storm (2013-06-16) accounts for 23\% of them.
+
+\textbf{Panel construction.} Five season-matched negatives were generated per event (same location on another date, or another location), yielding 2{,}305 rows; after removing 134 observations on snow or water, 2{,}171 non-events remain, so that the panel comprises 2{,}632 rows (17.5\% events).
+
+\textbf{Predictors (21).} Rainfall features comprise IMERG accumulations over 1, 3, 7, 15 and 30 days, antecedent rainfall (days 3--29) and an antecedent precipitation index; terrain features comprise elevation, slope, aspect, curvature, topographic wetness index, stream distance and relief; the remaining predictors are MODIS vegetation, ERA5-Land soil moisture and WorldCover tree, crop and bare-land fractions. Road and settlement distances are withheld from the principal set because they may encode reporting intensity.
+
+\subsection{Leakage Controls}
+For location $i$ and date $t$, rainfall accumulations end on the event day,
+\begin{equation}R_{k}(i,t)=\sum_{d=0}^{k-1}P_{i,t-d},\qquad k\in\{1,3,7,15,30\},\label{eq:rain}\end{equation}
+and optical composites end at least 30 days earlier,
+\begin{equation}t^{\mathrm{optical}}_{\mathrm{end}}\le t-30,\label{eq:gap}\end{equation}
+since a slope failure itself removes vegetation. Additional controls are: season-matched negatives; exclusion of negatives within $\pm3$ days and 10~km of any event; definition of validation groups by 10~km blocks; fitting of imputation, scaling and tuning on training data only; and the exclusion of post-event imagery.
+
+\subsection{Models and Evaluation Protocol}
+\textbf{Baselines.} The baselines are the Kanungo--Sharma~\cite{kanungo2014} and Saha--Bera~\cite{sahabera2024} intensity--duration rules, applied to daily satellite rainfall (a simplification of their original setting), and logistic regression models.
+
+\textbf{Candidate classifiers.} Five classifiers were trained: Random Forest (RF), XGBoost, a small multilayer perceptron (MLP; 64-32 ReLU units, dropout 0.2, early stopping on whole blocks), LightGBM and Extra Trees. RF and XGBoost follow the repository configuration. LightGBM and Extra Trees were added as widely used alternatives; they were retained because they achieved the highest training-fold PR-AUC among the four additional models examined (together with an RBF-kernel SVM and logistic regression), and not on the basis of test performance. Hyper-parameters were tuned on PR-AUC using inner spatial-block folds of the \emph{training} 70\% only.
+
+\textbf{Hold-out partition.} Rows sharing a 10~km block form a group; positives within one day are merged when the resulting cluster spans at most three blocks; entire groups are allocated to the test side (seed 42). The training set comprises 1{,}843 rows (323 events) and the test set 789 rows (138 events); no block appears on both sides, as verified programmatically. Because the 2013-06-16 storm is too large to retain as a single unit, 63\% of test events have a training event on the same or an adjacent day; the test partition is therefore spatially separated but not temporally independent.
+
+\textbf{Decision threshold.} Accuracy, Eq.~\eqref{eq:acc}, requires a binary decision rule. For each model, the probability cut-off
+\begin{equation}\tau^{*}=\arg\max_{\tau}\ \mathrm{Acc}_{\mathrm{OOF}}(\tau)\label{eq:thr}\end{equation}
+was selected on \emph{out-of-fold training predictions} (grouped five-fold) and subsequently applied once to the test set, so that a row is flagged as an event when $\hat p\ge\tau^{*}$. Results under the conventional 0.5 cut-off and under an F1-based cut-off are also reported (Table~\ref{tab:rules}, Fig.~\ref{fig:bars}).
+
+\textbf{Metrics.} PR-AUC and ROC-AUC quantify the ability to \emph{rank} event days above non-event days (chance levels: PR-AUC equal to the event prevalence of 0.175; ROC-AUC equal to 0.5). With TP, FP, TN and FN denoting the confusion-matrix counts, precision, recall and F1 are
+\begin{equation}P=\frac{TP}{TP+FP},\quad R=\frac{TP}{TP+FN},\quad F_1=\frac{2PR}{P+R},\label{eq:prf}\end{equation}
+i.e.\ precision is the proportion of alerts that correspond to events, recall the proportion of events that raise an alert, and F1 their harmonic mean. Accuracy and balanced accuracy are
+\begin{equation}\mathrm{Acc}=\frac{TP+TN}{TP+TN+FP+FN},\label{eq:acc}\end{equation}
+\begin{equation}\mathrm{BA}=\tfrac12\Big(\frac{TP}{TP+FN}+\frac{TN}{TN+FP}\Big),\label{eq:ba}\end{equation}
+the latter being insensitive to class prevalence. The Brier score is the mean squared error of the predicted probabilities,
+\begin{equation}\mathrm{BS}=\frac1N\sum_{n=1}^{N}(\hat p_n-y_n)^2.\label{eq:brier}\end{equation} Eqs.~\eqref{eq:prf}--\eqref{eq:brier} are used throughout Section~V. Ninety-five percent intervals derive from 500 bootstrap resamples over test blocks and reflect test-sample variability only, not variability across alternative partitions.
+
+\FloatBarrier
+\section{Results and Discussion}
+All reported values derive from the real panel; no synthetic data were used. The results are exploratory: events are clustered, negatives are sampled and label locations are uncertain.
+
+\subsection{Comparative Performance of the Candidate Classifiers}
+\begin{table*}[!t]
+\caption{Comparative Performance of the Candidate Classifiers on the Grouped 70/30 Hold-Out (789 Test Rows, 138 Events; Exploratory). Decision Threshold Selected on Training Data to Maximise Accuracy. Chance PR-AUC $=$ 0.175; Majority-Class Accuracy $=$ 0.825. 95\% CIs: Block Bootstrap.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{lccccccc}
+\toprule
+Model & PR-AUC [95\% CI] & ROC-AUC & Brier & F1 & Prec.\ / Recall & Accuracy [95\% CI] & Bal.\ acc.\\\midrule
+Random Forest & 0.638 [0.544, 0.708] & 0.850 & 0.098 & 0.391 & 0.783 / 0.261 & 0.858 [0.818, 0.906] & 0.623\\
+XGBoost & 0.629 [0.542, 0.703] & 0.847 & 0.118 & 0.475 & 0.750 / 0.348 & 0.866 [0.829, 0.910] & 0.662\\
+MLP & 0.574 [0.487, 0.656] & 0.819 & 0.152 & 0.469 & 0.690 / 0.355 & 0.859 [0.818, 0.905] & 0.661\\
+LightGBM & 0.643 [0.561, 0.713] & 0.847 & 0.124 & 0.529 & 0.786 / 0.399 & \textbf{0.876} [0.840, 0.918] & \textbf{0.688}\\
+Extra Trees & \textbf{0.654} [0.551, 0.720] & 0.849 & 0.096 & 0.407 & 0.923 / 0.261 & 0.867 [0.830, 0.910] & 0.628\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:main} shows that the three tree-based models perform similarly, with PR-AUC of 0.63--0.65 (overlapping intervals) and ROC-AUC near 0.85, well above the chance level of 0.175. Extra Trees attains the highest PR-AUC (0.654) and the highest precision (0.92) but recovers only 26\% of events, whereas LightGBM yields the highest accuracy (0.876) with a recall of 0.40; the MLP is comparatively weaker (PR-AUC 0.574). Differences below approximately 0.05 PR-AUC lie within the sampling noise of a single split containing 138 events. By comparison, the Kanungo--Sharma rule attains a PR-AUC of 0.495 [0.412, 0.591] and a ROC-AUC of 0.798 on the same test rows, so the classifiers exceed it by 0.08--0.16 PR-AUC (0.13--0.16 for the tree-based models). Spatial-block five-fold cross-validation, in which every event is used once, leads to the same conclusion: RF 0.691 [0.640, 0.740] and XGBoost 0.695 [0.649, 0.740], against 0.568 for the threshold, with a paired gain of $+0.127$ [0.093, 0.163] whose interval excludes zero.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth,height=3.8cm,xlabel={Recall},ylabel={Precision},xmin=0,xmax=1,ymin=0,ymax=1,legend pos=north east,grid=major,grid style={gray!25}]
+\addplot[black,dotted,thick] coordinates {(0,0.175) (1,0.175)}; \addlegendentry{Chance}
+\addplot[mNavy,solid,thick,no markers] coordinates {(0.0,1.0) (0.036,1.0) (0.08,1.0) (0.13,1.0) (0.152,0.955) (0.181,0.962) (0.203,0.933) (0.225,0.886) (0.239,0.846) (0.261,0.837) (0.268,0.771) (0.297,0.774) (0.326,0.776) (0.362,0.781) (0.377,0.722) (0.391,0.701) (0.406,0.675) (0.449,0.674) (0.478,0.667) (0.486,0.644) (0.522,0.649) (0.543,0.636) (0.558,0.616) (0.572,0.598) (0.587,0.579) (0.594,0.539) (0.623,0.524) (0.638,0.512) (0.659,0.495) (0.688,0.49) (0.71,0.49) (0.717,0.465) (0.739,0.451) (0.754,0.428) (0.775,0.398) (0.804,0.384) (0.833,0.364) (0.855,0.34) (0.891,0.323) (0.899,0.297) (0.92,0.282) (0.935,0.261) (0.957,0.237) (0.978,0.212) (1.0,0.175)}; \addlegendentry{Random Forest}
+\addplot[mTeal,dashed,thick,no markers] coordinates {(0.0,1.0) (0.116,0.941) (0.232,0.914) (0.319,0.83) (0.37,0.718) (0.428,0.663) (0.486,0.626) (0.551,0.608) (0.58,0.559) (0.609,0.522) (0.659,0.508) (0.674,0.472) (0.71,0.456) (0.725,0.429) (0.739,0.406) (0.761,0.392) (0.797,0.385) (0.804,0.365) (0.833,0.357) (0.855,0.347) (0.87,0.335) (0.891,0.327) (0.899,0.315) (0.913,0.306) (0.92,0.295) (0.928,0.286) (0.935,0.277) (0.935,0.267) (0.942,0.259) (0.957,0.254) (0.957,0.246) (0.957,0.238) (0.957,0.23) (0.957,0.223) (0.964,0.218) (0.964,0.212) (0.964,0.206) (0.971,0.202) (0.978,0.198) (0.993,0.196) (0.993,0.191) (0.993,0.186) (1.0,0.183) (1.0,0.179) (1.0,0.175)}; \addlegendentry{XGBoost}
+\addplot[mPurple,dotted,thick,no markers] coordinates {(0.0,1.0) (0.109,0.882) (0.232,0.914) (0.326,0.849) (0.355,0.69) (0.406,0.629) (0.42,0.542) (0.457,0.504) (0.486,0.469) (0.522,0.447) (0.572,0.441) (0.601,0.421) (0.652,0.419) (0.674,0.399) (0.703,0.386) (0.746,0.384) (0.761,0.367) (0.804,0.365) (0.819,0.351) (0.819,0.332) (0.833,0.321) (0.841,0.309) (0.848,0.297) (0.862,0.289) (0.87,0.279) (0.891,0.275) (0.906,0.268) (0.913,0.26) (0.92,0.253) (0.928,0.246) (0.935,0.24) (0.942,0.234) (0.964,0.232) (0.964,0.225) (0.964,0.218) (0.978,0.215) (0.986,0.211) (0.993,0.207) (0.993,0.201) (0.993,0.196) (1.0,0.192) (1.0,0.188) (1.0,0.183) (1.0,0.179) (1.0,0.175)}; \addlegendentry{MLP}
+\addplot[mAmber,dashdotted,thick,no markers] coordinates {(0.0,1.0) (0.116,0.941) (0.232,0.914) (0.333,0.868) (0.399,0.775) (0.442,0.685) (0.5,0.645) (0.536,0.592) (0.587,0.566) (0.63,0.54) (0.638,0.492) (0.667,0.467) (0.696,0.447) (0.71,0.421) (0.754,0.414) (0.768,0.396) (0.797,0.385) (0.804,0.365) (0.848,0.363) (0.848,0.344) (0.862,0.332) (0.877,0.322) (0.877,0.307) (0.891,0.299) (0.906,0.291) (0.92,0.283) (0.942,0.279) (0.949,0.271) (0.957,0.263) (0.957,0.254) (0.957,0.246) (0.957,0.238) (0.957,0.23) (0.957,0.223) (0.957,0.217) (0.971,0.214) (0.978,0.209) (0.986,0.205) (0.986,0.2) (0.993,0.196) (0.993,0.191) (0.993,0.186) (0.993,0.182) (1.0,0.179) (1.0,0.175)}; \addlegendentry{LightGBM}
+\addplot[mRed,densely dashdotdotted,thick,no markers] coordinates {(0.0,1.0) (0.022,1.0) (0.08,1.0) (0.123,0.944) (0.167,0.958) (0.196,0.964) (0.217,0.968) (0.239,0.943) (0.275,0.927) (0.297,0.911) (0.326,0.9) (0.333,0.821) (0.341,0.77) (0.384,0.768) (0.413,0.722) (0.464,0.727) (0.486,0.691) (0.5,0.67) (0.514,0.657) (0.522,0.626) (0.551,0.623) (0.58,0.602) (0.594,0.586) (0.601,0.557) (0.63,0.544) (0.638,0.509) (0.659,0.495) (0.688,0.487) (0.696,0.468) (0.696,0.43) (0.732,0.424) (0.739,0.395) (0.79,0.385) (0.804,0.363) (0.833,0.359) (0.855,0.343) (0.884,0.333) (0.891,0.309) (0.913,0.295) (0.92,0.283) (0.928,0.263) (0.942,0.249) (0.957,0.228) (0.978,0.205) (1.0,0.175)}; \addlegendentry{Extra Trees}
+
+\end{axis}
+\begin{axis}[at={(0.52\textwidth,0)},anchor=south west,width=0.46\textwidth,height=3.8cm,xlabel={False-positive rate},ylabel={True-positive rate (recall)},xmin=0,xmax=1,ymin=0,ymax=1,legend pos=south east,grid=major,grid style={gray!25}]
+\addplot[black,dotted,thick] coordinates {(0,0) (1,1)}; \addlegendentry{Chance}
+\addplot[mNavy,solid,thick,no markers] coordinates {(0.0,0.0) (0.0,0.051) (0.0,0.101) (0.002,0.13) (0.003,0.21) (0.006,0.225) (0.011,0.261) (0.017,0.275) (0.018,0.297) (0.02,0.341) (0.026,0.37) (0.031,0.384) (0.037,0.399) (0.041,0.42) (0.048,0.457) (0.052,0.486) (0.058,0.514) (0.063,0.522) (0.068,0.551) (0.074,0.558) (0.081,0.572) (0.095,0.587) (0.108,0.594) (0.114,0.601) (0.126,0.638) (0.137,0.645) (0.147,0.674) (0.155,0.688) (0.157,0.71) (0.175,0.717) (0.19,0.739) (0.209,0.754) (0.238,0.775) (0.267,0.797) (0.283,0.833) (0.327,0.833) (0.358,0.862) (0.396,0.891) (0.433,0.899) (0.49,0.92) (0.525,0.92) (0.581,0.935) (0.674,0.964) (0.773,0.978) (1.0,1.0)}; \addlegendentry{Random Forest}
+\addplot[mTeal,dashed,thick,no markers] coordinates {(0.0,0.0) (0.002,0.022) (0.005,0.225) (0.006,0.304) (0.014,0.326) (0.022,0.348) (0.031,0.362) (0.035,0.377) (0.038,0.413) (0.049,0.442) (0.055,0.457) (0.061,0.464) (0.066,0.493) (0.068,0.522) (0.074,0.551) (0.091,0.572) (0.106,0.58) (0.109,0.594) (0.118,0.609) (0.12,0.638) (0.132,0.659) (0.158,0.667) (0.172,0.681) (0.178,0.696) (0.18,0.717) (0.227,0.732) (0.233,0.739) (0.252,0.761) (0.267,0.775) (0.269,0.797) (0.3,0.812) (0.313,0.826) (0.321,0.833) (0.344,0.855) (0.355,0.87) (0.384,0.884) (0.402,0.899) (0.435,0.906) (0.481,0.92) (0.505,0.935) (0.576,0.949) (0.72,0.964) (0.819,0.971) (0.856,0.986) (1.0,1.0)}; \addlegendentry{XGBoost}
+\addplot[mPurple,dotted,thick,no markers] coordinates {(0.0,0.0) (0.002,0.08) (0.005,0.254) (0.008,0.29) (0.011,0.312) (0.018,0.341) (0.029,0.348) (0.035,0.362) (0.041,0.384) (0.051,0.399) (0.058,0.413) (0.077,0.428) (0.08,0.449) (0.098,0.464) (0.103,0.486) (0.123,0.507) (0.127,0.522) (0.141,0.529) (0.144,0.543) (0.154,0.572) (0.177,0.601) (0.186,0.638) (0.197,0.659) (0.215,0.681) (0.233,0.696) (0.237,0.71) (0.249,0.725) (0.266,0.754) (0.28,0.761) (0.289,0.79) (0.298,0.804) (0.359,0.819) (0.373,0.833) (0.436,0.848) (0.449,0.862) (0.478,0.877) (0.488,0.891) (0.521,0.906) (0.575,0.92) (0.608,0.928) (0.656,0.942) (0.673,0.957) (0.753,0.971) (0.79,0.986) (1.0,1.0)}; \addlegendentry{MLP}
+\addplot[mAmber,dashdotted,thick,no markers] coordinates {(0.0,0.0) (0.002,0.072) (0.005,0.239) (0.008,0.29) (0.011,0.304) (0.017,0.341) (0.02,0.391) (0.025,0.399) (0.032,0.413) (0.04,0.435) (0.051,0.442) (0.052,0.5) (0.066,0.522) (0.071,0.529) (0.08,0.551) (0.088,0.572) (0.1,0.587) (0.106,0.601) (0.111,0.616) (0.114,0.623) (0.135,0.638) (0.149,0.652) (0.155,0.659) (0.166,0.674) (0.183,0.696) (0.207,0.703) (0.218,0.746) (0.249,0.768) (0.258,0.775) (0.261,0.79) (0.275,0.804) (0.313,0.812) (0.315,0.848) (0.352,0.862) (0.39,0.87) (0.432,0.884) (0.456,0.899) (0.482,0.906) (0.488,0.92) (0.516,0.942) (0.564,0.949) (0.754,0.964) (0.782,0.978) (0.837,0.986) (1.0,1.0)}; \addlegendentry{LightGBM}
+\addplot[mRed,densely dashdotdotted,thick,no markers] coordinates {(0.0,0.0) (0.0,0.051) (0.0,0.116) (0.002,0.145) (0.003,0.239) (0.005,0.283) (0.008,0.304) (0.012,0.333) (0.022,0.341) (0.023,0.384) (0.031,0.391) (0.034,0.442) (0.04,0.464) (0.046,0.486) (0.052,0.5) (0.058,0.514) (0.066,0.522) (0.069,0.551) (0.074,0.572) (0.086,0.58) (0.098,0.601) (0.104,0.623) (0.124,0.638) (0.137,0.652) (0.149,0.667) (0.154,0.688) (0.175,0.696) (0.195,0.696) (0.206,0.717) (0.229,0.739) (0.255,0.768) (0.272,0.79) (0.3,0.804) (0.324,0.833) (0.347,0.855) (0.369,0.877) (0.396,0.884) (0.444,0.906) (0.475,0.92) (0.499,0.928) (0.55,0.928) (0.602,0.942) (0.662,0.949) (0.757,0.971) (1.0,1.0)}; \addlegendentry{Extra Trees}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Precision--recall (left) and ROC (right) curves of the five classifiers on the hold-out test rows. Curves above the dotted chance reference indicate discrimination of events from non-events; the three tree-based models are closely grouped.}
+\label{fig:curves}
+\end{figure*}
+
+\subsection{Discrimination Curves and Operating Characteristics}
+Fig.~\ref{fig:curves} presents the precision--recall and ROC curves. Precision declines as recall increases for every model, so that any single threshold necessarily trades missed events against false alarms. Fig.~\ref{fig:bars} summarises the metrics: the tree-based models lead on PR-AUC and ROC-AUC, whereas accuracy is nearly uniform (0.86--0.88) and close to the 0.825 of the majority-class rule. The confusion matrices (Fig.~\ref{fig:cm}) clarify this behaviour: at the accuracy-maximising cut-off the models raise few alerts, so false alarms are infrequent (3--22) but 83--102 of the 138 events are missed (Fig.~\ref{fig:cm}a). Under the conventional 0.5 cut-off (Fig.~\ref{fig:cm}b), false alarms increase (7--128) and recall rises to 0.33--0.67, balanced accuracy to 0.66--0.76 and accuracy lies between 0.78 and 0.88 (Table~\ref{tab:rules}).
+
+\begin{table*}[!t]
+\caption{Effect of the Decision Rule on the Hold-Out Test Set. Each Cut-Off Is Fixed on Out-of-Fold Training Predictions (0.5 Is the Conventional Default). Thr.\ = Cut-Off, Acc.\ = Accuracy, BA = Balanced Accuracy, Rec.\ = Recall. Majority-Class Rule: Accuracy 0.825, BA 0.500.}
+\label{tab:rules}
+\centering\scriptsize
+\begin{tabular}{l|cccc|cccc|cccc}
+\toprule
+& \multicolumn{4}{c|}{Cut-off 0.5} & \multicolumn{4}{c|}{Cut-off maximising training F1} & \multicolumn{4}{c}{Cut-off maximising training accuracy}\\
+Model & Thr. & Acc. & BA & Rec. & Thr. & Acc. & BA & Rec. & Thr. & Acc. & BA & Rec.\\\midrule
+Random Forest & 0.50 & 0.868 & 0.672 & 0.37 & 0.35 & 0.866 & 0.739 & 0.54 & 0.60 & 0.858 & 0.623 & 0.26\\
+XGBoost & 0.50 & 0.837 & 0.758 & 0.64 & 0.48 & 0.831 & 0.758 & 0.64 & 0.85 & 0.866 & 0.662 & 0.35\\
+MLP & 0.50 & 0.779 & 0.735 & 0.67 & 0.62 & 0.801 & 0.711 & 0.57 & 0.84 & 0.859 & 0.661 & 0.36\\
+LightGBM & 0.50 & 0.820 & 0.748 & 0.64 & 0.68 & 0.859 & 0.732 & 0.54 & 0.84 & 0.876 & 0.688 & 0.40\\
+Extra Trees & 0.50 & 0.875 & 0.661 & 0.33 & 0.55 & 0.871 & 0.642 & 0.29 & 0.63 & 0.867 & 0.628 & 0.26\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\columnwidth,height=3.9cm,bar width=4.2pt,ymin=0,ymax=1.0,symbolic x coords={RF,XGBoost,MLP,LightGBM,ExtraTrees},xtick=data,x tick label style={font=\scriptsize,rotate=20,anchor=east},enlarge x limits=0.12,legend style={at={(0.5,1.03)},anchor=south,legend columns=4},ylabel={Score},grid=major,grid style={gray!25}]
+\addplot[fill=mNavy,draw=black!60] coordinates {(RF,0.638) (XGBoost,0.629) (MLP,0.574) (LightGBM,0.643) (ExtraTrees,0.654)}; \addlegendentry{PR-AUC}
+\addplot[fill=mTeal,draw=black!60] coordinates {(RF,0.850) (XGBoost,0.847) (MLP,0.819) (LightGBM,0.847) (ExtraTrees,0.849)}; \addlegendentry{ROC-AUC}
+\addplot[fill=mAmber,draw=black!60] coordinates {(RF,0.858) (XGBoost,0.866) (MLP,0.859) (LightGBM,0.876) (ExtraTrees,0.867)}; \addlegendentry{Accuracy}
+\addplot[fill=mSlate,draw=black!60] coordinates {(RF,0.623) (XGBoost,0.662) (MLP,0.661) (LightGBM,0.688) (ExtraTrees,0.628)}; \addlegendentry{Bal.\ acc.}
+\draw[mRed,thick,dashed] (axis cs:RF,0.825)--(axis cs:ExtraTrees,0.825);
+\end{axis}
+\end{tikzpicture}
+\caption{Performance metrics per model on the hold-out set (accuracy-maximising threshold selected on training data). The dashed line marks the accuracy of the majority-class rule (0.825); balanced accuracy (0.62--0.69) reveals the missed events that overall accuracy obscures.}
+\label{fig:bars}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\textbf{(a) Cut-off maximising training accuracy}\\[2pt]
+\cmx{Random Forest}{641}{10}{102}{36}\hfill\cmx{XGBoost}{635}{16}{90}{48}\hfill\cmx{MLP}{629}{22}{89}{49}\hfill\cmx{LightGBM}{636}{15}{83}{55}\hfill\cmx{Extra Trees}{648}{3}{102}{36}\\[2pt]
+\textbf{(b) Conventional cut-off of 0.5}\\[2pt]
+\cmx{Random Forest}{634}{17}{87}{51}\hfill\cmx{XGBoost}{572}{79}{50}{88}\hfill\cmx{MLP}{523}{128}{46}{92}\hfill\cmx{LightGBM}{559}{92}{50}{88}\hfill\cmx{Extra Trees}{644}{7}{92}{46}
+\caption{Confusion matrices on the 789 test rows (651 non-events, 138 events) under (a) the accuracy-maximising threshold and (b) the conventional 0.5 threshold, both fixed without reference to test data. Rows: actual; columns: predicted; teal cells are correct, red cells are errors.}
+\label{fig:cm}
+\end{figure*}
+
+\subsection{Accuracy, Class Imbalance and Decision Thresholds}
+Accuracy was examined under conservative conditions: per-model hyper-parameter search on training blocks, seven model families, and decision thresholds fixed on out-of-fold \emph{training} predictions (based on accuracy, F1 and balanced accuracy). The highest test accuracy was 0.876 [0.840, 0.918] (LightGBM), with a balanced accuracy of 0.688; cross-validation yields similar values (RF 0.871). Relative to the majority-class rule (0.825) this corresponds to an improvement of approximately five percentage points, which is modest and is better regarded as one aspect of performance than as a summary of it. Several factors account for the limited margin: (i) only 17.5\% of rows are events, so the majority-class rule already attains a high accuracy; (ii) a ROC-AUC of about 0.85 implies that the ranking is informative but that many events resemble non-events in the available predictors; (iii) event coordinates are imprecise, with documented positional accuracy available for few records, so some features may describe an adjacent slope; and (iv) the cut-off that maximises accuracy on training data lies at a high probability, producing conservative alerting. No threshold, hyper-parameter or partition was selected using test data. Because accuracy depends strongly on class prevalence, values reported on balanced 1:1 samples, such as that of~\cite{ju2024}, cannot be compared directly with those obtained here, where chance accuracy under the majority-class rule is 0.825 rather than 0.50. For this reason, PR-AUC, recall and balanced accuracy are regarded as the more informative summary measures.
+
+\subsection{Predictor Contributions}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar,width=0.74\columnwidth,height=3.8cm,xlabel={Mean decrease in test PR-AUC after permutation},scaled x ticks=false,xtick={0,0.02,0.04,0.06,0.08},x tick label style={/pgf/number format/fixed,/pgf/number format/precision=2},symbolic y coords={Relief 500 m,30-day rain,Antecedent 3--29 d,Bare-land fraction,API k=0.9,7-day rain,1-day rain,3-day rain},ytick=data,bar width=5.5pt,xmin=0,enlarge y limits=0.08,grid=major,grid style={gray!25}]
+\addplot[fill=mNavy,draw=black!60] coordinates {(0.007,{Relief 500 m}) (0.012,{30-day rain}) (0.025,{Antecedent 3--29 d}) (0.025,{Bare-land fraction}) (0.037,{API k=0.9}) (0.041,{7-day rain}) (0.054,{1-day rain}) (0.084,{3-day rain})};
+\end{axis}
+\end{tikzpicture}
+\caption{Random Forest permutation importance (hold-out test rows, 20 permutations). Rainfall features dominate; the analysis indicates association rather than causation.}
+\label{fig:imp}
+\end{figure}
+Permutation of feature groups (Fig.~\ref{fig:imp}) indicates that rainfall dominates: the mean PR-AUC decrease is 0.37 for the seven rainfall variables, compared with 0.036 for land cover, 0.016 for terrain and $-0.003$ for vegetation and soil moisture. Two caveats apply. Same-location negatives share all static features with their event, so that only rainfall can separate them, which favours rainfall by design. In addition, the WorldCover bare-land fraction is a 2021 snapshot that may partly capture the scar of earlier landslides; this possible leakage has not been tested.
+
+\subsection{Comparison with Previously Reported Approaches}
+\begin{table}[H]
+\caption{Reported Values of Cited Studies Versus the Present Study (Values From Abstracts and Publisher Pages; Mostly Not Directly Comparable).}
+\label{tab:cmp}
+\centering\scriptsize
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+Study & Value reported & Comparability\\\midrule
+\textbf{Present} (Table~\ref{tab:main}) & PR-AUC 0.57--0.65; ROC-AUC 0.82--0.85; acc.\ 0.86--0.88 & ---\\\midrule
+\cite{kanungo2014} & $I=1.82\,D^{-0.23}$; no skill score read & Baseline here: PR-AUC 0.495, acc.\ 0.850\\
+\cite{sahabera2024} & Lower-bound equation; no skill score read & Baseline here: PR-AUC 0.491, acc.\ 0.845\\
+\cite{brunetti2021} & No numerical skill value located & Not comparable\\
+\cite{dixit2024} & Accuracy 63.3\%, $\kappa=0.26$ (area map) & Not comparable\\
+\cite{saha2020} & AUC 87.83\% / 93.98\% & Not comparable (random split)\\
+\cite{ju2024} & Accuracy 90.12\% & Not comparable (balanced classes)\\
+\cite{chauhan2025,zhang2024pu} & No values in abstracts & Qualitative only\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:cmp} indicates that the highest figures in the reviewed literature (AUC 93.98\%~\cite{saha2020}; accuracy 90.12\%~\cite{ju2024}) originate from undated or balanced samples with random partitions, for which the classification task is considerably less demanding than that considered here. They therefore cannot be interpreted as superior to the ROC-AUC of 0.85 obtained on a 1:5 panel with spatially separated test blocks. The like-for-like comparison available is that with published rainfall thresholds on identical test rows, where the tree-based models improve PR-AUC by 0.13--0.16.
+
+\subsection{Reporting Bias, Ensembles and Label Uncertainty}
+Adding road distance, road density, settlement distance and built-up fraction changes the cross-validated PR-AUC by $+0.016$ [$-0.001$, $0.033$] for XGBoost and $-0.005$ for RF (intervals include zero), so no gain is demonstrated; nevertheless, a model based on road distance alone attains 0.288, above chance, which indicates that reporting by itself carries signal. Soft voting and stacking show no demonstrable improvement over the best single model. On the 74 events with documented positional accuracy of at most 5~km, PR-AUC is 0.387 against a subset chance level of 0.050; with only 27 events at $\le$1~km the estimate (0.199; chance 0.020) is too uncertain to support conclusions regarding label noise. In the leave-Rudraprayag-out transfer test (285 rows, 64 events in 48 clusters), RF attains a PR-AUC of 0.724 [0.588, 0.840], XGBoost 0.707 [0.570, 0.832] and the Kanungo--Sharma rule 0.647 [0.493, 0.805]; given the substantial overlap of the intervals, no difference in transferability is asserted. A random 70/30 row split, with blocks shared between partitions, inflated the PR-AUC of XGBoost and RF to 0.72 and is not reportable.
+
+\subsection{Limitations}
+(i) The inventory is report-based and clustered; the effective sample is closer to 331 clusters, and the hold-out is not temporally independent. (ii) Negatives are sampled dates and locations rather than confirmed absences; the 1:5 ratio fixes the chance levels, whereas an operational system would face a considerably lower event rate. (iii) Road variables may encode reporting intensity. (iv) Daily 10~km satellite rainfall cannot represent hourly intensity, so threshold baselines are applied outside their original setting. (v) WorldCover 2021 and OpenStreetMap snapshots are applied to earlier dates. (vi) A single split with 138 test events was used; the intervals do not capture split-to-split variance. (vii) The Brier score of the MLP is close to that of a constant prediction (0.144), indicating poorly calibrated probabilities. (viii) The licence of one inventory source and several bibliographic details remain to be verified against primary sources.
+
+\FloatBarrier
+\section{Conclusion and Future Work}
+On real Garhwal data with spatially separated test blocks, tree-based classifiers (RF, XGBoost, LightGBM and Extra Trees) attain a PR-AUC of 0.63--0.65 and a ROC-AUC of approximately 0.85, clearly above published rainfall thresholds (0.49) and chance (0.175), with rainfall carrying most of the signal. The highest accuracy (0.876) exceeds the majority-class reference (0.825) by only about five percentage points, which is why PR-AUC, recall and balanced accuracy are recommended as the principal measures under this degree of class imbalance. Road-related features and ensembles produced no demonstrable gain. All findings are exploratory and describe a sampled panel rather than operational early-warning performance.
+
+\textbf{Future work} will address: (1) label-displacement tests (1, 5 and 10~km) and a leakage test of the bare-land feature; (2) evaluation by storm and by year, with the 2013-06-16 event excluded; (3) more precisely located events and a longer record, the most plausible route to improved discrimination; and (4) confirmation of the inventory licence and verification of each reference against its full text.
+
+\begin{thebibliography}{99}
+\bibitem{kanungo2014} D. P. Kanungo and S. Sharma, ``Rainfall thresholds for prediction of shallow landslides around Chamoli--Joshimath region, Garhwal Himalayas, India,'' \emph{Landslides}, vol. 11, pp. 629--638, 2014, doi:10.1007/s10346-013-0438-9.
+\bibitem{sahabera2024} S. Saha and B. Bera, ``Rainfall threshold for prediction of shallow landslides in the Garhwal Himalaya, India,'' \emph{Geosystems and Geoenvironment}, vol. 3, no. 3, art. 100285, 2024.
+\bibitem{dixit2024} S. Dixit, S. S. Subramanian, P. Srivastava, A. P. Yunus, T. R. Martha, and S. Sen, ``Numerical-model-derived intensity--duration thresholds for early warning of rainfall-induced debris flows in a Himalayan catchment,'' \emph{Nat.\ Hazards Earth Syst.\ Sci.}, vol. 24, no. 2, pp. 465--480, 2024, doi:10.5194/nhess-24-465-2024.
+\bibitem{brunetti2021} M. T. Brunetti \emph{et al.}, ``Satellite rainfall products outperform ground observations for landslide prediction in India,'' \emph{Hydrol.\ Earth Syst.\ Sci.}, vol. 25, no. 6, pp. 3267--3279, 2021, doi:10.5194/hess-25-3267-2021.
+\bibitem{chauhan2025} V. Chauhan, L. Gupta, and J. Dixit, ``Landslide susceptibility assessment for Uttarakhand, a Himalayan state of India, using multi-criteria decision making, bivariate, and machine learning models,'' \emph{Geoenviron.\ Disasters}, vol. 12, art. 2, 2025, doi:10.1186/s40677-024-00307-3.
+\bibitem{saha2020} S. Saha, A. Saha, T. K. Hembram, B. Pradhan, and A. M. Alamri, ``Evaluating the performance of individual and novel ensemble of machine learning and statistical models for landslide susceptibility assessment at Rudraprayag district of Garhwal Himalaya,'' \emph{Appl.\ Sci.}, vol. 10, no. 11, art. 3772, 2020, doi:10.3390/app10113772.
+\bibitem{zhang2024pu} D. Zhang, D. Jindal, N. Roy, \emph{et al.}, ``Enhancing landslide susceptibility mapping using a positive-unlabeled machine learning approach: a case study in Chamoli, India,'' \emph{Geoenviron.\ Disasters}, vol. 11, art. 21, 2024, doi:10.1186/s40677-024-00281-w.
+\bibitem{lu2024} Z. Lu \emph{et al.}, ``Advancements in technologies and methodologies of machine learning in landslide susceptibility research: current trends and future directions,'' \emph{Appl.\ Sci.}, vol. 14, no. 21, art. 9639, 2024, doi:10.3390/app14219639.
+\bibitem{ju2024} X. Ju, J. Li, C. Sun, and B. Li, ``Landslide susceptibility assessment using a CNN--BiLSTM-AM model,'' \emph{Sustainability}, vol. 16, no. 21, art. 9476, 2024, doi:10.3390/su16219476.
+\bibitem{ali2024} M. Z. Ali \emph{et al.}, ``High-resolution landslide mapping and susceptibility assessment: landslide temporal variations and vegetation recovery,'' \emph{Adv.\ Space Res.}, vol. 74, no. 8, pp. 3668--3690, 2024, doi:10.1016/j.asr.2024.06.048.
+\bibitem{zhao2024} F. Zhao \emph{et al.}, ``Landslide dynamic susceptibility mapping in urban expansion area considering spatiotemporal land use and land cover change,'' \emph{Sci.\ Total Environ.}, vol. 949, art. 175059, 2024.
+\bibitem{dornik2022} A. Dornik, L. Dr\u{a}gu\c{t}, T. Oguchi, Y. Hayakawa, and M. Micu, ``Influence of sampling design on landslide susceptibility modeling in lithologically heterogeneous areas,'' \emph{Sci.\ Rep.}, vol. 12, art. 2106, 2022, doi:10.1038/s41598-022-06257-w.
+\bibitem{roberts2017} D. R. Roberts \emph{et al.}, ``Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,'' \emph{Ecography}, vol. 40, no. 8, pp. 913--929, 2017.
+\bibitem{juang2019} C. S. Juang, T. A. Stanley, and D. B. Kirschbaum, ``Using citizen science to expand the global map of landslides: introducing the Cooperative Open Online Landslide Repository (COOLR),'' \emph{PLOS ONE}, vol. 14, no. 7, art. e0218657, 2019, doi:10.1371/journal.pone.0218657.
+\bibitem{kirschbaum2015} D. Kirschbaum, T. Stanley, and Y. Zhou, ``Spatial and temporal analysis of a global landslide catalog,'' \emph{Geomorphology}, vol. 249, pp. 4--15, 2015, doi:10.1016/j.geomorph.2015.03.016.
+\end{thebibliography}
+\end{document}

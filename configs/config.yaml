@@ -1,0 +1,142 @@
+# Master config for the landslide-occurrence study (Phase 1: inventory + audit + decision gate).
+# configs/real_data.yaml (older, Rudraprayag-only 1 km-grid pipeline) is kept and still used by data_real/.
+seed: 42
+paths:
+  inventory_dir: data/inventory
+  raw_dir: data/raw
+  external_dir: data/external
+  tables_dir: reports/tables
+  results_dir: reports/results
+  boundaries_geojson: data/external/boundaries/geoBoundaries-IND-ADM2.geojson   # you download it (scripts/fetch_boundaries.py)
+
+study:
+  # Coarse domain used ONLY to discard records far outside Uttarakhand before de-duplication (approximate, not a boundary).
+  domain_bbox: {lat_min: 28.7, lat_max: 31.5, lon_min: 77.5, lon_max: 81.1}
+  period: {start: "2000-06-01", end: "2026-12-31"}       # IMERG V07 starts 2000-06
+  # Garhwal division districts (Uttarakhand). Matched against polygon names after lower-casing and removing non-letters.
+  garhwal_district_aliases: [chamoli, dehradun, haridwar, hardwar, pauri, garhwal, paurigarhwal, rudraprayag, tehri, tehrigarhwal, uttarkashi]
+  rudraprayag_aliases: [rudraprayag]
+  # FALLBACKS when no polygon file exists (clearly flagged region_method in the output):
+  #  1) the source's own district code (Bhusanket slide_no), 2) these approximate boxes.
+  garhwal_bbox:     {lat_min: 29.75, lat_max: 31.10, lon_min: 77.55, lon_max: 79.75}
+  rudraprayag_bbox: {lat_min: 30.20, lat_max: 30.90, lon_min: 78.80, lon_max: 79.40}
+  exclude_state_labels: [HP, JK]    # state tags used by the shared repo for non-Uttarakhand rows
+  # Bhusanket slide_no district codes. RPG is ASSUMED to mean Rudraprayag (its spread, lon 78.9-80.0, makes this doubtful): verify with polygons.
+  rudraprayag_slide_codes: [RUD, RDP, RPG]
+  garhwal_slide_codes: [CHA, CHAM, CHML, CH, CHAMOLI, DDN, DEH, MUSSOORIEKEMPTYFALLS, PAU, RDP, RPG, RUD, TG, TEHRIGARHWAL, UKH, UTT, UTTARKASHI]
+
+sources:
+  # enabled sources are loaded only if their file exists; nothing is ever fabricated.
+  nasa_glc:
+    enabled: true
+    csv: data/raw/nasa_glc.csv
+    licence_status: "NASA open data; citation required (Kirschbaum et al. 2010, 2015). Verify terms on the download page."
+  shared_repo:
+    enabled: true
+    csv: data/raw/shared_repo/positives_v5.csv     # Suraj-Raj-7/landslide-prediction-system, data/positives_v5.csv
+    repo_dir: data/raw/shared_repo_clone            # optional: git clone, used only to record the commit hash
+    licence_status: "UNVERIFIED: repository has no LICENSE file (all rights reserved by default). Underlying GSI Bhusanket terms unchecked. Ask the authors and cite before publishing."
+  nrsc_atlas:
+    enabled: false
+    csv: data/raw/nrsc_landslide_atlas.csv
+    columns: {lat: lat, lon: lon, date: event_date, district: district, accuracy: null, trigger: null, description: null, record_id: id}
+    licence_status: "Government of India / NRSC Bhuvan terms: verify. Check first whether day-level dates exist (the atlas may give only year/season)."
+  gsi_bhukosh:
+    enabled: false
+    csv: data/raw/gsi_bhukosh.csv
+    columns: {lat: lat, lon: lon, date: event_date, district: district, accuracy: null, trigger: null, description: null, record_id: id}
+    licence_status: "GSI terms: verify."
+  other:
+    enabled: false
+    csv: data/raw/other_inventory.csv
+    columns: {lat: lat, lon: lon, date: event_date, district: district, accuracy: null, trigger: null, description: null, record_id: id}
+    licence_status: "Record the licence before use."
+
+triggers:
+  # GLC 'landslide_trigger' vocabulary -> class. Edit if you disagree; unknown is never silently treated as rain.
+  rain: [rain, downpour, continuous_rain, monsoon, tropical_cyclone, flooding, cloudburst]
+  non_rain: [earthquake, construction, mining, snowfall_snowmelt, freeze_thaw, dam_embankment_collapse, leaking_pipe, volcano]
+  # everything else (unknown, other, no_apparent_trigger, missing) -> unknown
+
+dedup:
+  date_tolerance_days: 0
+  distance_km: 2.0            # between DIFFERENT sources
+  within_source_km: 0.1       # inside one source: only near-identical re-entries (slides a few hundred m apart are distinct events)
+  sensitivity: [[0, 1.0], [0, 2.0], [0, 5.0], [1, 5.0], [1, 10.0]]
+  # keep the record from the earlier source in this list; ties -> direct download over shared_repo, then smaller accuracy radius
+  source_priority: [GSI_Bhusanket, NRSC_Atlas, GSI_Bhukosh, Other, NASA_GLC]
+
+gate:   # working feasibility rules from the project brief (not universal statistical standards)
+  pooled_positives_min: 150
+  rudraprayag_positives_substantial: 50
+  min_independent_test_positives: 30
+  max_accuracy_km: 5.0
+  cluster_block_km: 10.0     # (date, 10 km block) clusters, to show how many positives are really independent
+
+panel:   # Phase 3
+  negatives_per_positive: 5
+  type_a_share: 0.5              # Type A = same place as a positive, different date. Type B = other place in the study area.
+  season_window_days: 15         # negative date within +/- N days of the positive's day-of-year (season matching)
+  exclusion_days: 3              # no negative within +/- N days of a known event ...
+  exclusion_radius_km: 10.0      # ... located within this distance (the whole inventory is used, not only selected positives)
+  date_min: "2000-08-01"         # rainfall products + 60 lag days
+  date_max: "2025-12-31"
+  type_b_min_dist_to_positive_km: 0.5
+  max_attempts: 300
+  block_km: 10.0
+  # applied AFTER static features exist (Phase 3 merge): drop implausible random sites
+  plausibility: {max_snow_or_water_frac: 0.5, elevation_margin_m: 300}
+  road_weight: {n_bins: 10, clip: [0.1, 10.0]}
+optical:
+  gap_days: 30                   # optical composites END this many days before the sample date
+  window_days: 335               # composite spans [t-365, t-30]
+
+baselines:   # Phase 4
+  rain_product: imerg            # imerg | chirps  (columns <product>_rain_{1,3,7,15,30}d in panel_features.csv)
+  id_durations_days: [1, 3, 7]   # primary durations scored; 15/30 d are outside what the published fits were checked for (extrapolation)
+  id_thresholds:                 # I = a * D^-b ; I in mm/h, D in hours
+    kanungo_sharma_2014:
+      a: 1.82
+      b: 0.23
+      units: "I mm/h, D hours (VERIFIED from the abstract, Landslides 11:629-638, doi:10.1007/s10346-013-0438-9; fitted on 81 events in the Chamoli-Joshimath region, 2009-2012, from daily rainfall)"
+      units_verified: true
+    saha_bera_2024:
+      a: 1.38
+      b: 0.126
+      units: "ASSUMED mm/h and hours. The abstract (Geosystems and Geoenvironment 3(3):100285, region Dehradun/Rudraprayag/Tehri/Uttarkashi) does not state units, and the equation could not be checked in the full text here. Read the paper before citing results."
+      units_verified: false
+  antecedent_kanungo_sharma_2014:   # minimum antecedent rainfall for landslides in the same paper (abstract)
+    days_10_mm: 55
+    days_20_mm: 185
+    note: "antecedent window = the N days BEFORE the event day (lags 1..N); the paper's exact definition was not verified"
+  alert_rate: 0.2                # for recall-at-fixed-alert-rate
+  cv: {n_splits: 5, n_boot: 500}
+  environmental_features: [rain_3d, rain_7d, rain_15d, rain_30d, antecedent_3_29d, api_k09, elevation, slope, aspect_sin, aspect_cos, curvature_laplacian, twi_approx, stream_dist_m, relief_std_500m]
+  road_features: [road_dist_km]
+
+ml:   # Phase 5 (code only until real panel exists)
+  # Primary feature set = environmental/rainfall/terrain/optical. Road & settlement features are kept OUT of the primary set because
+  # they are also reporting-bias proxies; *_plus_anthro variants show what they add.
+  features_primary: [rain_1d, rain_3d, rain_7d, rain_15d, rain_30d, antecedent_3_29d, api_k09, elevation, slope, aspect_sin, aspect_cos,
+                     curvature_laplacian, twi_approx, stream_dist_m, relief_std_500m, modis_ndvi, modis_ndvi_anomaly, sm_era5_d7,
+                     wc_tree_frac, wc_crop_frac, wc_bare_frac]
+  features_anthro: [road_dist_km, road_density_km_per_km2, settlement_dist_km, built_surface_frac_2020, wc_built_frac]
+  rf: {n_estimators: 300, grid: {max_depth: [6, null], min_samples_leaf: [1, 5], max_features: [sqrt, 0.5]}}
+  gb: {n_estimators: 300, learning_rate: 0.05, grid: {max_depth: [3, 5], min_child_weight: [1, 5]}, reg_lambda: 5.0}
+  mlp: {hidden: [64, 32], dropout: 0.2, lr: 0.001, max_epochs: 100, batch_size: 32, patience: 10, val_block_share: 0.2}
+  inner_splits: 3                # inner group CV for tuning / ensemble weights / stacking meta data
+  ensemble_tune_members: false   # ensembles use default (untuned) members to avoid nested tuning cost: state this in the paper
+  mlp_min_train_positives: 150   # MLP is EXPLORATORY and left out of the ensembles below this (project working rule)
+
+phase6:
+  perm_repeats: 5
+  pdp_top: 4
+  jitter_km: [1, 5, 10]
+  n_boot: 200
+
+five_model:   # Phase 5c: RF / XGBoost / MLP / LightGBM / ExtraTrees on the grouped 70/30 hold-out (src/evaluation/five_model.py)
+  test_size: 0.3
+  oof_folds: 5          # grouped folds on TRAIN used to choose operating thresholds
+  n_boot: 500           # block-bootstrap resamples for the 95 % intervals
+  lightgbm: {n_estimators: 300, learning_rate: 0.03, reg_lambda: 5.0, grid: {num_leaves: [7, 15], min_child_samples: [10, 30]}}
+  extra_trees: {n_estimators: 300, grid: {max_depth: [6, null], min_samples_leaf: [1, 5]}}

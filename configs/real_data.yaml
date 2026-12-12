@@ -1,0 +1,43 @@
+# Real-data configuration (Rudraprayag district, Uttarakhand). Nothing here is synthetic.
+# Every dataset below must be cited with provider, URL, licence; see docs/REAL_DATA.md.
+region:
+  name: Rudraprayag
+  # District polygon is taken in Earth Engine from FAO GAUL 2015 level-2 (ADM2_NAME contains "Rudra").
+  # Override with your own asset (e.g. Survey of India / geoBoundaries) via --region-asset.
+  gaul_name_contains: Rudra
+  cell_deg_lat: 0.009      # ~1.0 km
+  cell_deg_lon: 0.0104     # ~1.0 km at 30.4 N
+  grid_origin: {lat: 30.0, lon: 78.5}   # cell_id = row*10000 + col, row=(lat-lat0)/dlat, col=(lon-lon0)/dlon
+period:
+  start: "2015-01-01"      # Landsat 8 / CHIRPS / ERA5-Land / SMAP(2015-03) all cover this
+  end: "2025-12-31"
+labels:
+  # You download this yourself (NASA COOLR/GLC export, or a GSI/USDMA/NRSC-derived CSV). We never invent labels.
+  csv: data/raw/landslide_inventory.csv
+  columns:                 # map your CSV's column names here
+    lat: latitude
+    lon: longitude
+    date: event_date
+    accuracy: location_accuracy      # e.g. "1km", "5km", "10km", "unknown"
+    trigger: landslide_trigger
+    setting: landslide_setting
+    title: event_title
+    description: event_description
+  max_location_accuracy_km: 1.0      # event must be locatable to ~one cell; see feasibility table at 1/5/10 km
+  snap_max_km: 1.5                   # events farther than this from any cell centre are outside the region
+  keep_triggers: null                # e.g. [rain, downpour, monsoon, continuous_rain]; null keeps all, report separately
+panel:
+  negatives_per_positive: 10
+  exclude_days_around_event: 3       # negatives must not be within +/- N days of an event in same or adjacent cell
+  match_season: true                 # draw negatives from the same months as positives (removes trivial seasonality)
+  road_bias_control: true            # weight negatives so their road-distance distribution matches positives
+  seed: 42
+features:
+  rain_lag_days: 60                  # daily CHIRPS series exported per point (also feeds the LSTM)
+  rain_end_offset_days: 0            # 0 = windows end on event day (nowcast). 1 = strict day-ahead.
+  optical_gap_days: 30               # optical composites END this many days before the event (post-event imagery leaks the label)
+  optical_window_days: 335           # composite = median over [t-365, t-30]
+evaluation:
+  min_test_positives: 30             # below this, results are labelled EXPLORATORY and no accuracy claim is made
+  block_km: 10.0
+  n_boot: 500

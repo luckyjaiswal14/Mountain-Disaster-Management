@@ -1,0 +1,57 @@
+scheme,model,metric,point,ci_low,ci_high,vs,no_demonstrated_improvement
+spatial_block_cv,ID_KanungoSharma2014,pr_auc,0.5676903114958219,0.5095855900474106,0.6228800182223427,,
+spatial_block_cv,ID_SahaBera2024,pr_auc,0.5647059909368178,0.5043825850760053,0.622350121445463,,
+spatial_block_cv,ID_SahaBera2024,pr_auc,-0.0029843205590041055,-0.010113499283313598,0.0037806100132034602,paired difference vs ID_KanungoSharma2014,True
+spatial_block_cv,Road_only_LR,pr_auc,0.288454664173147,0.27076287221173173,0.3018487370871908,,
+spatial_block_cv,Road_only_LR,pr_auc,-0.2792356473226749,-0.3340761535218943,-0.22666614323510118,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,Environmental_LR,pr_auc,0.6239046383284688,0.5692348220900495,0.6743339510080157,,
+spatial_block_cv,Environmental_LR,pr_auc,0.05621432683264682,0.031442662683473274,0.08036052436051318,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,RF,pr_auc,0.6906110588845639,0.6400525513661632,0.7395477503702004,,
+spatial_block_cv,RF,pr_auc,0.12292074738874192,0.09388217199139795,0.15259159602306485,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,GB,pr_auc,0.6949959704663462,0.649462714106969,0.740006696370057,,
+spatial_block_cv,GB,pr_auc,0.12730565897052426,0.09299027767186677,0.16285650245359376,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,MLP,pr_auc,0.6331024998702863,0.5813704546845573,0.687396153128094,,
+spatial_block_cv,MLP,pr_auc,0.06541218837446439,0.035216698505615096,0.09507320925145915,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,SoftVoting,pr_auc,0.69894648703845,0.6494464521123653,0.7452430275518749,,
+spatial_block_cv,SoftVoting,pr_auc,0.13125617554262803,0.09755391151035896,0.16625192626227875,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,Stacking,pr_auc,0.6979425145312839,0.6490398142282544,0.7432759963078536,,
+spatial_block_cv,Stacking,pr_auc,0.13025220303546192,0.09917961897666164,0.16284761012382626,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,RF_plus_anthro,pr_auc,0.6859187391378405,0.6354476799523472,0.734708097163788,,
+spatial_block_cv,RF_plus_anthro,pr_auc,0.11822842764201857,0.08610133537729518,0.1519740861578951,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,GB_plus_anthro,pr_auc,0.7105993434757112,0.6603616318965555,0.7554358544744518,,
+spatial_block_cv,GB_plus_anthro,pr_auc,0.14290903197988925,0.10640175705732081,0.17986309692821106,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,RF_plus_anthro_roadweighted,pr_auc,0.6266664138880654,0.5658795554717942,0.6818760492897904,,
+spatial_block_cv,RF_plus_anthro_roadweighted,pr_auc,0.05897610239224349,0.027090979952329165,0.09020713891066916,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv (ensembles vs best single = GB),SoftVoting,pr_auc,0.69894648703845,0.6494464521123653,0.7452430275518749,,
+spatial_block_cv (ensembles vs best single = GB),SoftVoting,pr_auc,0.003950516572103768,-0.0069552830468549015,0.014256625622556586,paired difference vs GB,True
+spatial_block_cv (ensembles vs best single = GB),Stacking,pr_auc,0.6979425145312839,0.6490398142282544,0.7432759963078536,,
+spatial_block_cv (ensembles vs best single = GB),Stacking,pr_auc,0.0029465440649376617,-0.00966467934645877,0.0149217218676172,paired difference vs GB,True
+spatial_block_cv (ensembles vs best single = GB),GB,pr_auc,0.6949959704663462,0.649462714106969,0.740006696370057,,
+leave_rudraprayag_out,ID_KanungoSharma2014,pr_auc,0.6469871274825598,0.49293771420523425,0.805280203901374,,
+leave_rudraprayag_out,ID_SahaBera2024,pr_auc,0.6378434173528915,0.4840640260039768,0.8061685091827585,,
+leave_rudraprayag_out,ID_SahaBera2024,pr_auc,-0.009143710129668303,-0.03435276429735754,0.01988640263120684,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out,Road_only_LR,pr_auc,0.30585795102496477,0.2522244653851417,0.3211035875662671,,
+leave_rudraprayag_out,Road_only_LR,pr_auc,-0.34112917645759505,-0.5039174402759722,-0.20711648892130813,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,Environmental_LR,pr_auc,0.7030156307549136,0.5438912496377876,0.828915694948548,,
+leave_rudraprayag_out,Environmental_LR,pr_auc,0.05602850327235376,0.003299349687192516,0.08957409560350164,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,RF,pr_auc,0.7243510984141386,0.5883690513252257,0.8402658191126811,,
+leave_rudraprayag_out,RF,pr_auc,0.07736397093157876,0.008784283872453126,0.12547054162261073,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,GB,pr_auc,0.7067675944181165,0.5703712519698171,0.8319312926598981,,
+leave_rudraprayag_out,GB,pr_auc,0.05978046693555672,-0.01724335592235268,0.135895897223697,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out,MLP,pr_auc,0.6440109777713314,0.4837640501424708,0.8085615957370939,,
+leave_rudraprayag_out,MLP,pr_auc,-0.002976149711228393,-0.04158444616236556,0.05283370081474752,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out,SoftVoting,pr_auc,0.7200107288382686,0.5932714846762275,0.8370471292607433,,
+leave_rudraprayag_out,SoftVoting,pr_auc,0.07302360135570873,0.0032066669026746333,0.14218444233030814,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,Stacking,pr_auc,0.7235511139447054,0.5846191625658892,0.8429662737306223,,
+leave_rudraprayag_out,Stacking,pr_auc,0.07656398646214557,0.0016248868879641396,0.1473910154622145,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,RF_plus_anthro,pr_auc,0.7264658192727654,0.5774004404072408,0.8428929744134103,,
+leave_rudraprayag_out,RF_plus_anthro,pr_auc,0.07947869179020561,0.010950561364941533,0.12888187088613584,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,GB_plus_anthro,pr_auc,0.7021654915941936,0.5407596658587619,0.840641051138659,,
+leave_rudraprayag_out,GB_plus_anthro,pr_auc,0.05517836411163379,-0.028539782101279176,0.13695187024006047,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out,RF_plus_anthro_roadweighted,pr_auc,0.7009729297515981,0.5371593936018699,0.8329447629750748,,
+leave_rudraprayag_out,RF_plus_anthro_roadweighted,pr_auc,0.05398580226903826,-0.021454554406783267,0.12067072765240375,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out (ensembles vs best single = RF),SoftVoting,pr_auc,0.7200107288382686,0.5932714846762275,0.8370471292607433,,
+leave_rudraprayag_out (ensembles vs best single = RF),SoftVoting,pr_auc,-0.004340369575870029,-0.022982527666142276,0.029606193899632302,paired difference vs RF,True
+leave_rudraprayag_out (ensembles vs best single = RF),Stacking,pr_auc,0.7235511139447054,0.5846191625658892,0.8429662737306223,,
+leave_rudraprayag_out (ensembles vs best single = RF),Stacking,pr_auc,-0.0007999844694331903,-0.021167132076104253,0.026108060205753493,paired difference vs RF,True
+leave_rudraprayag_out (ensembles vs best single = RF),RF,pr_auc,0.7243510984141386,0.5883690513252257,0.8402658191126811,,

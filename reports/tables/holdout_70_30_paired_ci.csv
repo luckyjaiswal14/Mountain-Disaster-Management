@@ -1,0 +1,11 @@
+split,model,metric,point,ci_low,ci_high,vs,no_demonstrated_improvement
+grouped_70_30 (ensembles vs best single = GB),SoftVoting,pr_auc,0.6616753989522223,0.573685037180963,0.724582206749029,,
+grouped_70_30 (ensembles vs best single = GB),SoftVoting,pr_auc,0.016168551752889226,0.001775991101966215,0.027972791954322486,paired difference vs GB,False
+grouped_70_30 (ensembles vs best single = GB),Stacking,pr_auc,0.6463993131221054,0.556783751624973,0.7157160868235175,,
+grouped_70_30 (ensembles vs best single = GB),Stacking,pr_auc,0.0008924659227723675,-0.017442614811251766,0.017117051612704298,paired difference vs GB,True
+grouped_70_30 (ensembles vs best single = GB),GB,pr_auc,0.645506847199333,0.5548041606299777,0.7165838025742297,,
+random_rows_70_30_LEAKY (ensembles vs best single = GB),SoftVoting,pr_auc,0.7273501960916977,0.6528422759040399,0.7910075506737115,,
+random_rows_70_30_LEAKY (ensembles vs best single = GB),SoftVoting,pr_auc,0.006887234077343485,-0.010046811748545072,0.029434806900069957,paired difference vs GB,True
+random_rows_70_30_LEAKY (ensembles vs best single = GB),Stacking,pr_auc,0.7198143943311828,0.6452750780347626,0.7853343390209585,,
+random_rows_70_30_LEAKY (ensembles vs best single = GB),Stacking,pr_auc,-0.0006485676831714526,-0.01609296358455687,0.017604173777692703,paired difference vs GB,True
+random_rows_70_30_LEAKY (ensembles vs best single = GB),GB,pr_auc,0.7204629620143542,0.6348187362510855,0.7873030844619291,,

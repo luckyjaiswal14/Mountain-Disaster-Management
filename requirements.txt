@@ -1,0 +1,22 @@
+# Core dependencies (Python 3.10-3.12 recommended; 3.12 is what the checklist was run with).
+# Install:  python -m pip install -r requirements.txt
+pandas
+numpy
+pyyaml
+shapely             # district polygons (Phase 1)
+scikit-learn
+xgboost
+lightgbm            # five-model comparison (src/evaluation/five_model.py)
+joblib
+scipy
+tabulate            # pandas .to_markdown() in the reports
+requests
+pytest
+matplotlib
+fastapi             # legacy synthetic-demo API (backend/)
+uvicorn
+httpx
+earthengine-api     # gee/*.py only; run `earthengine authenticate` once on your machine
+streamlit           # Phase 7 dashboard (app/streamlit_app.py)
+folium
+# Optional extras (TensorFlow/Keras, pyosmium): see requirements-optional.txt

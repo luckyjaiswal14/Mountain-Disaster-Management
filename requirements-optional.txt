@@ -1,0 +1,6 @@
+# Optional extras. Install only if you need them:  python -m pip install -r requirements-optional.txt
+# Not in requirements.txt because they are large or platform-sensitive and the main pipeline does not need them
+# (the MLP in Phase 5 and the legacy LSTM/CNN demo do).
+keras               # Phase 5 MLP (src/models/mlp.py); Keras 3 also needs a backend such as tensorflow
+tensorflow          # on macOS use `tensorflow`, NOT `tensorflow-cpu` (no macOS wheel). Needs Python <= 3.12 at the time of writing; not verified here
+osmium              # pyosmium: scripts/osm_pbf_to_json.py (offline OSM route, docs/OSM_OFFLINE.md)

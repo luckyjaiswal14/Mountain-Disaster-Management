@@ -1,0 +1,60 @@
+{
+  "region_methods": {
+    "polygon": 683,
+    "polygon_none": 35
+  },
+  "scenarios": [
+    {
+      "scenario": "permissive",
+      "pooled_garhwal_positives": 461,
+      "rudraprayag_positives": 64,
+      "independent_clusters_garhwal": 331,
+      "independent_clusters_rudraprayag": 48,
+      "rudraprayag_by_method": {
+        "polygon": 64
+      },
+      "largest_single_day_share": 0.23210412147505424,
+      "largest_single_day": "2013-06-16",
+      "largest_year_share": 0.3318872017353579,
+      "pooled_verdict": "PROCEED with planned ML experiments (461 >= 150 pooled Garhwal positives).",
+      "rudraprayag_verdict": "Rudraprayag has 64 >= 50: a more substantial independent district evaluation can be considered.",
+      "notes": []
+    },
+    {
+      "scenario": "accuracy_documented_<=5km",
+      "pooled_garhwal_positives": 74,
+      "rudraprayag_positives": 9,
+      "independent_clusters_garhwal": 74,
+      "independent_clusters_rudraprayag": 9,
+      "rudraprayag_by_method": {
+        "polygon": 9
+      },
+      "largest_single_day_share": 0.05405405405405406,
+      "largest_single_day": "2013-07-24",
+      "largest_year_share": 0.2972972972972973,
+      "pooled_verdict": "FALL BACK to threshold-plus-susceptibility study (74 < 150); do not force deep learning.",
+      "rudraprayag_verdict": "Rudraprayag has 9 < 50: keep it as an independent TRANSFER TEST and interpret with care.",
+      "notes": [
+        "Rudraprayag has fewer than 30 positives: any result there is EXPLORATORY."
+      ]
+    },
+    {
+      "scenario": "rain_documented_<=5km",
+      "pooled_garhwal_positives": 69,
+      "rudraprayag_positives": 9,
+      "independent_clusters_garhwal": 69,
+      "independent_clusters_rudraprayag": 9,
+      "rudraprayag_by_method": {
+        "polygon": 9
+      },
+      "largest_single_day_share": 0.057971014492753624,
+      "largest_single_day": "2013-07-24",
+      "largest_year_share": 0.3188405797101449,
+      "pooled_verdict": "FALL BACK to threshold-plus-susceptibility study (69 < 150); do not force deep learning.",
+      "rudraprayag_verdict": "Rudraprayag has 9 < 50: keep it as an independent TRANSFER TEST and interpret with care.",
+      "notes": [
+        "Rudraprayag has fewer than 30 positives: any result there is EXPLORATORY."
+      ]
+    }
+  ]
+}

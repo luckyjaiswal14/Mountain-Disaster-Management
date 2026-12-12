@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a clearly labelled SYNTHETIC sample dataset for pipeline testing.
+"""Generate a clearly labelled SYNTHETIC TEST FIXTURE (not for research results).
 
 WARNING: labels are produced from a known formula of the features, so any model
 will rediscover that formula. Results from this data are NOT findings and must

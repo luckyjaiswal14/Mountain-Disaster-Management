@@ -1,0 +1,13 @@
+model,TP,FP,FN,TN
+ID_KanungoSharma2014,51,77,13,144
+ID_SahaBera2024,47,52,17,169
+Road_only_LR,53,127,11,94
+Environmental_LR,52,56,12,165
+RF,37,18,27,203
+GB,52,48,12,173
+MLP,52,64,12,157
+SoftVoting,29,11,35,210
+Stacking,59,76,5,145
+RF_plus_anthro,39,18,25,203
+GB_plus_anthro,39,32,25,189
+RF_plus_anthro_roadweighted,24,6,40,215

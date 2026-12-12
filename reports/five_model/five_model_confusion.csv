@@ -1,0 +1,29 @@
+model,operating_point,threshold,TN,FP,FN,TP
+RF,p>=0.5,0.5,634,17,87,51
+RF,max accuracy (train OOF),0.6,641,10,102,36
+RF,max F1 (train OOF),0.35,608,43,63,75
+RF,max balanced acc. (train OOF),0.34,607,44,62,76
+XGBoost,p>=0.5,0.5,572,79,50,88
+XGBoost,max accuracy (train OOF),0.85,635,16,90,48
+XGBoost,max F1 (train OOF),0.48,567,84,49,89
+XGBoost,max balanced acc. (train OOF),0.16,439,212,20,118
+MLP,p>=0.5,0.5,523,128,46,92
+MLP,max accuracy (train OOF),0.84,629,22,89,49
+MLP,max F1 (train OOF),0.62,553,98,59,79
+MLP,max balanced acc. (train OOF),0.26,403,248,22,116
+LightGBM,p>=0.5,0.5,559,92,50,88
+LightGBM,max accuracy (train OOF),0.84,636,15,83,55
+LightGBM,max F1 (train OOF),0.68,604,47,64,74
+LightGBM,max balanced acc. (train OOF),0.25,464,187,27,111
+ExtraTrees,p>=0.5,0.5,644,7,92,46
+ExtraTrees,max accuracy (train OOF),0.63,648,3,102,36
+ExtraTrees,max F1 (train OOF),0.55,647,4,98,40
+ExtraTrees,max balanced acc. (train OOF),0.39,619,32,71,67
+SVM-RBF,p>=0.5,0.5,609,42,82,56
+SVM-RBF,max accuracy (train OOF),0.46,607,44,79,59
+SVM-RBF,max F1 (train OOF),0.41,596,55,76,62
+SVM-RBF,max balanced acc. (train OOF),0.15,486,165,36,102
+LogReg,p>=0.5,0.5,511,140,46,92
+LogReg,max accuracy (train OOF),0.84,623,28,85,53
+LogReg,max F1 (train OOF),0.7,584,67,74,64
+LogReg,max balanced acc. (train OOF),0.41,473,178,31,107

@@ -1,3 +1,5 @@
+> **NOTE (current status).** This is the original design document for the synthetic demo and the first real-data plan. The Phase 1-7 pipeline (`main.py`, `src/`, `app/`) came later and is described in docs/INDEX.md and the PHASE*.md files; where they disagree, those win.
+
 # Early Disaster Prediction for Mountain Regions: Architecture and Phase-1 Plan
 
 Scope: one-region Uttarakhand prototype, landslide first, flash flood as a stretch goal.

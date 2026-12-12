@@ -1,0 +1,5 @@
+source,via,records_total,dated,geolocated,dated_and_geolocated,in_uttarakhand_domain,duplicates_removed,kept_unique,kept_in_garhwal,kept_in_rudraprayag,with_documented_accuracy,with_documented_trigger
+GSI_Bhusanket,shared_repo,728,728,728,728,466,19,447,295,46,0,0
+NASA_GLC,direct,277,277,277,277,277,5,272,169,19,254,253
+NASA_GLC,shared_repo,253,253,253,253,82,82,0,0,0,0,0
+ALL,,1258,1258,1258,1258,825,106,719,464,65,254,253

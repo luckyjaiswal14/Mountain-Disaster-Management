@@ -1,0 +1,28 @@
+scheme,model,metric,point,ci_low,ci_high,vs,no_demonstrated_improvement
+spatial_block_cv,ID_KanungoSharma2014,pr_auc,0.5676903114958219,0.5095855900474106,0.6228800182223427,,
+spatial_block_cv,ID_SahaBera2024,pr_auc,0.5647059909368178,0.5043825850760053,0.622350121445463,,
+spatial_block_cv,ID_SahaBera2024,pr_auc,-0.0029843205590041055,-0.010113499283313598,0.0037806100132034602,paired difference vs ID_KanungoSharma2014,True
+spatial_block_cv,Road_only_LR,pr_auc,0.288454664173147,0.27076287221173173,0.3018487370871908,,
+spatial_block_cv,Road_only_LR,pr_auc,-0.2792356473226749,-0.3340761535218943,-0.22666614323510118,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,Environmental_LR,pr_auc,0.6239046383284688,0.5692348220900495,0.6743339510080157,,
+spatial_block_cv,Environmental_LR,pr_auc,0.05621432683264682,0.031442662683473274,0.08036052436051318,paired difference vs ID_KanungoSharma2014,False
+spatial_block_cv,Environmental_LR_roadweighted,pr_auc,0.5859783185186263,0.5246865673750445,0.6378649524554248,,
+spatial_block_cv,Environmental_LR_roadweighted,pr_auc,0.01828800702280431,-0.007566497545106514,0.04075312429339386,paired difference vs ID_KanungoSharma2014,True
+leave_one_year_out,ID_KanungoSharma2014,pr_auc,0.6106169611306527,0.5475836829389076,0.6722989595771076,,
+leave_one_year_out,ID_SahaBera2024,pr_auc,0.6096534601356793,0.543345150296732,0.6694567368712875,,
+leave_one_year_out,ID_SahaBera2024,pr_auc,-0.000963500994973332,-0.008053607932631827,0.005783679929082955,paired difference vs ID_KanungoSharma2014,True
+leave_one_year_out,Road_only_LR,pr_auc,0.30794510932090524,0.28700119981185623,0.33349598266019054,,
+leave_one_year_out,Road_only_LR,pr_auc,-0.3026718518097474,-0.3628952974949678,-0.2337174335910759,paired difference vs ID_KanungoSharma2014,False
+leave_one_year_out,Environmental_LR,pr_auc,0.6309055380860799,0.5746944890519198,0.6840969612151601,,
+leave_one_year_out,Environmental_LR,pr_auc,0.020288576955427184,-0.002482758680099028,0.04352923843785288,paired difference vs ID_KanungoSharma2014,True
+leave_one_year_out,Environmental_LR_roadweighted,pr_auc,0.5852060871623379,0.5279552252664569,0.641139291727991,,
+leave_one_year_out,Environmental_LR_roadweighted,pr_auc,-0.025410873968314762,-0.05112035909348061,0.0005239798933721694,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out,ID_KanungoSharma2014,pr_auc,0.6469871274825598,0.49293771420523425,0.805280203901374,,
+leave_rudraprayag_out,ID_SahaBera2024,pr_auc,0.6378434173528915,0.4840640260039768,0.8061685091827585,,
+leave_rudraprayag_out,ID_SahaBera2024,pr_auc,-0.009143710129668303,-0.03435276429735754,0.01988640263120684,paired difference vs ID_KanungoSharma2014,True
+leave_rudraprayag_out,Road_only_LR,pr_auc,0.30585795102496477,0.2522244653851417,0.3211035875662671,,
+leave_rudraprayag_out,Road_only_LR,pr_auc,-0.34112917645759505,-0.5039174402759722,-0.20711648892130813,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,Environmental_LR,pr_auc,0.7030156307549136,0.5438912496377876,0.828915694948548,,
+leave_rudraprayag_out,Environmental_LR,pr_auc,0.05602850327235376,0.003299349687192516,0.08957409560350164,paired difference vs ID_KanungoSharma2014,False
+leave_rudraprayag_out,Environmental_LR_roadweighted,pr_auc,0.6598003910967878,0.48876074906618894,0.8224230466573699,,
+leave_rudraprayag_out,Environmental_LR_roadweighted,pr_auc,0.012813263614227965,-0.0522739569705247,0.045952351006023275,paired difference vs ID_KanungoSharma2014,True

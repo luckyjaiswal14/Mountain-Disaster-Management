@@ -11,3 +11,15 @@ outputs/models/*
 !**/.gitkeep
 .ipynb_checkpoints/
 *.tif
+.DS_Store
+.pytest_cache/
+# large downloaded inputs (never commit)
+data/external/*
+!data/external/.gitkeep
+*.pbf
+*.osm.pbf
+*.geojson
+outputs/feature_store.db
+_backup_before_update/
+deliverables/old/
+reports/share_with_claude.zip
