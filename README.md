@@ -1,95 +1,198 @@
-# Early Disaster Prediction System for Mountain Regions Using Anthropogenic and Environmental Indicators
+# Early Disaster Prediction for Mountain Regions
 
-Landslide occurrence modelling for Garhwal / Rudraprayag (Uttarakhand) from rainfall, terrain, land cover and road indicators.
-Two parts live in this folder; see [docs/INDEX.md](docs/INDEX.md) for the map.
+### Landslide event-day modelling with environmental and anthropogenic indicators
 
-1. **Real-data pipeline (main track)**: `main.py phase1` ... `phase6`, `holdout`, `fivemodel` (code in `src/`, Earth Engine exports in `gee/`), dashboard in `app/` (Phase 7).
-2. **Legacy synthetic demo**: FastAPI + React dashboard on generated data (`backend/ frontend/ models/ training/ ...`). Kept for the viva walk-through only.
+[![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Research status](https://img.shields.io/badge/Status-Exploratory%20Research-8A5A00)](#research-scope-and-limitations)
+[![Validation](https://img.shields.io/badge/Validation-Spatial%20Hold--out-216E63)](#evaluation-and-results)
 
-> **Data honesty.** Nothing in the legacy demo is a finding: its labels come from a formula, and the UI shows a SAMPLE MODE banner. Real results exist only
-> for what you have run yourself; check `reports/results/` for what has actually been produced. The model score is a **relative risk index**, not a
-> probability, because negatives are sampled. Do not put any number in a paper that is not from your own real run (docs/PAPER_CLAIMS_TO_REVISE.md).
+This project studies whether rainfall, terrain, vegetation and land-cover indicators can distinguish **documented landslide event-days** from sampled non-event days in Garhwal, Uttarakhand. It compares five machine-learning classifiers with rainfall-threshold baselines and explicitly examines spatial leakage, reporting bias and uncertainty in event labels.
 
-## Quickstart (macOS / Linux, Python 3.12 recommended)
-```
-cd mountain-disaster-prediction
-python3.12 -m venv .venv
-source .venv/bin/activate                 # repeat in EVERY new terminal (prompt shows "(.venv)")
-python -m pip install -r requirements.txt
-python -m pytest -q tests                 # all should pass or skip (some skip without optional packages)
-```
-- Always use `python -m pip` and `python -m pytest` so the venv's Python is used.
-- **SSL error `CERTIFICATE_VERIFY_FAILED` on macOS** with a python.org Python: run `/Applications/Python 3.12/Install Certificates.command` once (standard fix; the exact folder name depends on your version).
-- Optional extras (Keras MLP, TensorFlow demo, pyosmium for the offline OSM route): `python -m pip install -r requirements-optional.txt`. On macOS install `tensorflow`, not `tensorflow-cpu`.
-
-## Current results (EXPLORATORY; details and sources in [docs/RESULTS_TEMPLATE.md](docs/RESULTS_TEMPLATE.md))
-Grouped 70/30 hold-out (789 test rows, 138 events, test blocks disjoint from training). Majority-class baseline accuracy **0.825**. Best hold-out accuracy **0.876 (LightGBM)** at a threshold chosen on training data only,
-with recall 0.40; PR-AUC of the five headline models 0.57 to 0.65 (chance 0.17) with overlapping intervals, so no winner is claimed. Probabilities describe a sampled panel (about 1:5), not real-world risk.
-No accuracy near 90 %, lead time or operational skill is claimed anywhere in this project.
-
-## Verify the installation (what to expect)
-```
-python -m pytest -q tests                 # expect: 88 passed, 6 skipped (legacy API tests skip without the synthetic demo artifacts) in the cloud run; about 2-4 minutes
-python main.py holdout                    # needs data/processed/panel_features.csv; writes reports/results/holdout_70_30.md
-python main.py fivemodel                  # about 5-15 minutes; prints 'Five-model comparison ... Majority-class baseline accuracy: 0.825'
-streamlit run app/streamlit_app.py        # opens http://localhost:8501 with 7 tabs; the Overview tab shows the five-model cards
-```
-Numbers from your own run may differ from the reference results in the third decimal (library versions); the structure (0.825 baseline, ~0.87 best accuracy, PR-AUC 0.57 to 0.65) should hold.
-
-## Run the real pipeline
-The ordered steps with expected outputs are in **[docs/RUN_CHECKLIST.md](docs/RUN_CHECKLIST.md)**. In short:
-```
-python scripts/fetch_boundaries.py        # district polygons (geoBoundaries, ODbL)
-python scripts/fetch_coolr.py             # NASA COOLR/GLC catalogue via its ArcGIS service -> data/raw/nasa_glc.csv
-python main.py phase1                     # inventory, audit, decision gate -> reports/results/
-python main.py phase2 && python main.py phase3
-python scripts/osm_pbf_to_json.py data/external/osm/central-zone-261210.osm.pbf --points data/processed/gee_points_panel.csv   # OSM roads, offline route (docs/OSM_OFFLINE.md; Central-zone extract). Alternative: scripts/fetch_osm.py
-earthengine authenticate                  # once, in your browser; then gee/10, 11, 12 scripts (see checklist).
-                                          # If the panel is re-built, cancel old tasks and re-submit; phase3 warns about stale exports
-python main.py phase3 && python main.py phase4 && python main.py phase5 --quick && python main.py phase6
-python main.py holdout --leaky-compare    # 70/30 GROUPED hold-out (test blocks disjoint from training) -> reports/results/holdout_70_30.md; docs/HOLDOUT_70_30.md
-python main.py fivemodel                  # RF / XGBoost / MLP / LightGBM / ExtraTrees on that split -> reports/five_model/, reports/results/five_model_holdout.md; docs/FIVE_MODEL.md
-streamlit run app/streamlit_app.py        # Phase 7 dashboard (reads reports/results/)
-```
-70/30 hold-out: [docs/HOLDOUT_70_30.md], five-model comparison: [docs/FIVE_MODEL.md]; hold-out(docs/HOLDOUT_70_30.md) (grouped on 10 km blocks, not random rows, to avoid spatial leakage); results with sources: [docs/RESULTS_TEMPLATE.md](docs/RESULTS_TEMPLATE.md).
-Phase docs: [PHASE1](docs/PHASE1.md) [PHASE2](docs/PHASE2.md) [PHASE3](docs/PHASE3.md) [PHASE4](docs/PHASE4.md) [PHASE5](docs/PHASE5.md) [PHASE6](docs/PHASE6.md);
-data sources and licences: [docs/REAL_DATA.md](docs/REAL_DATA.md); paper skeleton: [docs/METHODOLOGY.md](docs/METHODOLOGY.md);
-what the paper/report/PPT must change: [docs/PAPER_CLAIMS_TO_REVISE.md](docs/PAPER_CLAIMS_TO_REVISE.md).
-
-Older real-data track (Rudraprayag-only 1 km grid, `data_real/`, `scripts/build_real_panel.py`, `training/run_real.py`, `gee/01_*.py`, `gee/02_*.py`, `configs/real_data.yaml`)
-is kept but superseded by the Phase 1-7 pipeline above; do not mix the two.
+> **Research prototype — not an operational warning system.** The task is event-day classification, not forecasting. No warning lead time, real-world probability or operational skill is claimed. Results are exploratory and apply to a sampled dataset.
 
 ---
-# Legacy synthetic demo
-Python 3.10+ and Node 18+ (frontend). Synthetic files under `data/sample/` are test fixtures only.
+
+## Project information
+
+| | |
+|---|---|
+| **Project team ID** | MP2026CSE68 |
+| **Students** | Lucky Jaiswal (2023885), Ojas Tyagi (2023898), Divyanshu Tomer (2023863) |
+| **Programme** | B.Tech, Computer Science and Engineering (Artificial Intelligence and Data Science) |
+| **Institution** | Graphic Era (Deemed to be University), Dehradun, Uttarakhand, India |
+| **Supervisor** | Dr. Anita Saroj, Assistant Professor |
+| **Study area** | Garhwal division, Uttarakhand; Rudraprayag is reserved for a transfer evaluation |
+
+## Research overview
+
+Rainfall thresholds and susceptibility maps are useful references, but they do not capture every aspect of changing slope conditions. At the same time, media- and report-based landslide inventories can reflect where events are noticed and recorded, and satellite observations collected too close to an event can inadvertently capture the landslide scar.
+
+This project builds an auditable event-day panel and evaluates model performance with safeguards designed to reduce these sources of optimism:
+
+- Audit and deduplicate the event inventory before modelling.
+- Use temporal gaps for optical features and exclude post-event imagery.
+- Sample season-matched non-event observations and exclude observations near known events.
+- Keep entire spatial groups together during the grouped hold-out.
+- Fit preprocessing, tuning and decision thresholds using training data only.
+- Compare against rainfall-threshold and reporting-bias baselines.
+- Report class-sensitive metrics and uncertainty alongside accuracy.
+
+### Study data at a glance
+
+| Item | Study value |
+|---|---:|
+| Raw inventory records | 1,258 |
+| Records after deduplication | 719 |
+| Garhwal events in the study panel | 461 |
+| Independent event clusters | 331 |
+| Sampled non-events retained | 2,171 |
+| Final panel | 2,632 rows; 17.5% events |
+| Primary predictors | 21 |
+
+The primary predictor set excludes road and settlement indicators to limit the risk of learning reporting intensity. These variables are assessed separately in bias analyses. The shared inventory source is still subject to licence verification; consult the [data sources and licensing notes](docs/REAL_DATA.md) before reusing or redistributing it.
+
+## Method and evaluation
+
+The workflow covers inventory auditing, feature construction, panel generation, baseline evaluation, model training and spatial validation.
+
+```text
+Event inventory
+      │
+      ▼
+Audit and deduplication ──► Rainfall, terrain, vegetation and land-cover features
+      │                                      │
+      └──────────────────┬───────────────────┘
+                         ▼
+             Event / sampled non-event panel
+                         │
+                         ▼
+          Threshold baselines and five classifiers
+                         │
+                         ▼
+       Spatial validation, bias analysis and reports
+                         │
+                         ▼
+              Research dashboard prototype
 ```
-cd frontend && npm install && cd ..
+
+The five evaluated classifiers are Random Forest, XGBoost, multilayer perceptron (MLP), LightGBM and Extra Trees. Evaluation includes a grouped 70/30 hold-out, spatial-block cross-validation, bootstrap intervals, confusion matrices and reporting-bias analysis. In the hold-out, whole 10 km spatial groups are assigned to either training or test data; the decision threshold is selected from out-of-fold training predictions.
+
+## Evaluation and results
+
+**Grouped 70/30 hold-out · 789 test rows · 138 events · exploratory**
+
+| Measure | Result |
+|---|---:|
+| Majority-class accuracy reference | 0.825 |
+| Highest model accuracy | 0.876 — LightGBM (95% CI 0.840–0.918) |
+| Classifier PR-AUC range | 0.574–0.654 (chance: 0.175) |
+| Classifier ROC-AUC range | 0.819–0.850 |
+| Kanungo–Sharma rainfall-threshold scores | PR-AUC 0.495; ROC-AUC 0.798 |
+| Classifier balanced-accuracy range | 0.623–0.688 |
+
+The tree-based models rank events above sampled non-events more effectively than the rainfall-threshold baseline on this test panel. However, the accuracy improvement over the majority-class rule is modest, and the model intervals overlap. Rainfall carries most of the measured signal; road and settlement features do not demonstrate a clear improvement.
+
+These values should be interpreted with the study limitations in mind: negatives are sampled rather than confirmed absences, event locations are uncertain, events are clustered, and 63% of test events share a date with a training event from the major 2013 storm. The hold-out is spatially separated, but not temporally independent. Full results and interpretation are in [the hold-out report](reports/results/holdout_70_30.md) and [five-model report](reports/results/five_model_holdout.md).
+
+## Technology
+
+- **Language and data analysis:** Python, pandas, NumPy, SciPy
+- **Modelling:** scikit-learn, XGBoost, LightGBM
+- **Geospatial processing:** Shapely, Folium, Google Earth Engine exports
+- **Research dashboard:** Streamlit
+- **Testing:** pytest
+
+## Quickstart
+
+Python 3.12 is recommended (Python 3.10–3.12 supported by the project setup).
+
+```bash
+git clone https://github.com/luckyjaiswal14/disaster-management.git
+cd disaster-management
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+# Run the available automated tests
+python -m pytest -q tests
 ```
 
-## Demo workflow (all on synthetic data)
+Some pipeline stages require external datasets, local inputs under `data/external/`, and Earth Engine access. Those inputs are intentionally not included in the repository. Follow the [run checklist](docs/RUN_CHECKLIST.md) for the full setup and ordered workflow.
+
+## Run the research pipeline
+
+```bash
+# Start with the inventory audit and decision gate
+python main.py phase1
+
+# Continue through feature, panel, baseline, modelling and analysis stages
+python main.py phase2
+python main.py phase3
+python main.py phase4
+python main.py phase5 --quick
+python main.py phase6
+
+# Run grouped hold-out and five-model comparison
+python main.py holdout
+python main.py fivemodel
 ```
-python scripts/make_sample_data.py --out data/sample      # 1. synthetic cells, panel, daily rain, patches
-python training/run_ablation.py                            # 2. RF/XGB ablation B0-B4 -> outputs/sample_runs/ablation_report.md
-python training/train_hybrid.py                            # 3. LSTM, CNN, fusion, categories; saves outputs/models/synthetic_sample/
-python -m pytest -q tests backend/tests                    # 4. tests (17 + 5)
-uvicorn backend.app.main:app --port 8000                   # 5. API (loads saved models; never trains)
-cd frontend && npm run dev                                 # 6. dashboard at http://localhost:5173
+
+The pipeline uses locally available inputs and may require Earth Engine exports or other data-collection steps before later phases can run. See [docs/RUN_CHECKLIST.md](docs/RUN_CHECKLIST.md) for prerequisites, expected files and phase-specific commands.
+
+## Research dashboard
+
+```bash
+streamlit run app/streamlit_app.py
 ```
-Walk-through for a viva: Home (distribution, alerts) -> Risk map (click a marker for drivers) -> Predict (click the map or enter coordinates; outside the region is rejected) -> Model performance (PR-AUC with intervals, confusion matrix, paired comparisons) -> Alerts (change thresholds, re-evaluate, no retraining) -> History.
 
-Frontend tests (`cd frontend && npm test`) need the API running; they check the banner and the non-map pages. Map pages were not visually verified in a browser by the assistant.
+The dashboard visualises saved research outputs for demonstration. It is not a live monitoring service and does not issue operational alerts.
 
-If `npm install` fails with a symlink error (some synced or network folders), copy `frontend/` to a normal local folder first.
+## Project structure
 
-## API
-`/health /dates /summary /risk-map /cells/{id} /predict /metrics /alerts /alerts/config /alerts/evaluate /history/rainfall /history/indicators`. Every response includes `data_mode` and `score_semantics`. Interactive docs at http://localhost:8000/docs.
+```text
+.
+├── app/                 # Streamlit research dashboard
+├── configs/             # Main pipeline and study configuration
+├── data/                # Inventory, synthetic fixtures and data directories
+├── deliverables/        # Research paper and project progress report
+├── docs/                # Methods, phase guides, results and run checklist
+├── gee/                 # Google Earth Engine export scripts
+├── reports/             # Evaluation reports, tables and figures
+├── src/
+│   ├── data/             # Inventory, audit and panel preparation
+│   ├── features/         # Feature engineering
+│   ├── models/           # Model implementations
+│   └── evaluation/       # Validation, metrics and reporting
+├── tests/                # Automated tests
+├── main.py               # Research pipeline entry point
+└── requirements.txt      # Core Python dependencies
+```
 
-## Layout
-Main track: `src/ gee/ app/ configs/ scripts/ reports/ (five_model/, results/, tables/, figures/) data/ docs/ tests/ main.py`. Final paper and report files: `deliverables/`. Legacy demo: `backend/ frontend/ models/ training/ evaluation/ feature_engineering/ data_real/ outputs/`. Empty placeholders: `preprocessing/ dashboard/ notebooks/`. Full map: docs/INDEX.md.
+### Documentation
 
-## Known limitations
-- Saved synthetic models in `outputs/models/synthetic_sample/` were pickled with scikit-learn 1.9.1 and fail to load under 1.10 (`tests/test_predictor.py`); retrain with `training/train_hybrid.py` (synthetic) or pin scikit-learn 1.9.x.
-- Sample slow indicators (vegetation loss, HDI) have no time trend, so history shows a static snapshot and the LSTM cannot learn real trends yet.
-- Serving uses a precomputed feature store, not live Earth Engine calls; soil moisture and seismic features are sample-mode approximations (see `backend/app/store.py`).
-- SMS alerts are not implemented (optional); alerts are simulated.
-- The map risk colours (blue, amber, red, purple) pass the palette separation checks; the first two are light on a white background, so level is also shown by marker size and labels.
+- [Documentation index](docs/INDEX.md)
+- [Run checklist](docs/RUN_CHECKLIST.md)
+- [Data sources and licensing](docs/REAL_DATA.md)
+- [Grouped 70/30 hold-out](docs/HOLDOUT_70_30.md)
+- [Five-model evaluation](docs/FIVE_MODEL.md)
+- [Results and interpretation](docs/RESULTS_TEMPLATE.md)
+- [Paper claims to revise or verify](docs/PAPER_CLAIMS_TO_REVISE.md)
+
+### Project deliverables
+
+- [Research paper (PDF)](deliverables/Research_Paper.pdf)
+- [Research paper source (LaTeX)](deliverables/Research_Paper_Overleaf_single_file.tex)
+- [Project progress report (PDF)](deliverables/Project_Progress_Report.pdf)
+
+## Research scope and limitations
+
+- This is a retrospective **event-day classification** study; it does not forecast landslides or provide a warning lead time.
+- Non-events are sampled observations, not verified landslide absences. Reported prevalence and probability scores do not represent real-world risk.
+- Inventory records are report-based, clustered and spatially uncertain; the shared source's licence must be confirmed before redistribution.
+- Spatial separation does not remove temporal dependence from the 2013 storm.
+- Reported performance is exploratory and does not establish operational early-warning capability.
+
+## Legacy synthetic demo
+
+The repository also retains an earlier FastAPI and React demonstration that uses formula-generated synthetic labels. It is kept for demonstration and pipeline testing only; its results are **not research findings** and are not used in the real-data study. The Phase 1–7 research pipeline is the primary project track. See [docs/INDEX.md](docs/INDEX.md) for the distinction between current and legacy components.
