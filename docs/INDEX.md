@@ -28,7 +28,6 @@ Configuration: `configs/config.yaml` (main track, Garhwal domain, Rudraprayag su
 |---|---|---|
 | Synthetic demo | `backend/`, `frontend/`, `models/`, `training/train_hybrid.py`, `training/run_ablation.py`, `training/splits.py`, `feature_engineering/features.py`, `evaluation/`, `scripts/make_sample_data.py`, `scripts/build_feature_store.py`, `data/sample/`, `outputs/models/synthetic_sample/`, `outputs/sample_runs/`, `configs/region.yaml` | Labels are generated from a formula: pipeline test only, not findings. Imports are by package name (`models`, `evaluation`, `feature_engineering`), so do not rename. |
 | Rudraprayag 1-km-grid real-data track | `data_real/`, `feature_engineering/real_features.py`, `scripts/build_real_panel.py`, `scripts/fetch_osm_roads.py`, `scripts/m0_label_audit.py`, `training/run_real.py`, `gee/01_export_static_cells.py`, `gee/02_export_event_features.py`, `configs/real_data.yaml`, `docs/ARCHITECTURE.md` | Superseded by the Phase 1-7 pipeline. Do not mix its outputs with the main track. |
-| Empty placeholders | `preprocessing/`, `dashboard/`, `notebooks/` | Only `.gitkeep`. |
 
 Name clashes to be aware of: `evaluation/` and `src/evaluation/`, `models/` and `src/models/` are different packages (legacy vs main).
 

@@ -20,6 +20,3 @@ data/external/*
 *.osm.pbf
 *.geojson
 outputs/feature_store.db
-_backup_before_update/
-deliverables/old/
-reports/share_with_claude.zip

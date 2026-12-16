@@ -2,6 +2,8 @@
 
 ### Landslide event-day modelling with environmental and anthropogenic indicators
 
+[GitHub repository](https://github.com/luckyjaiswal14/Mountain-Disaster-Management)
+
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Research status](https://img.shields.io/badge/Status-Exploratory%20Research-8A5A00)](#research-scope-and-limitations)
 [![Validation](https://img.shields.io/badge/Validation-Spatial%20Hold--out-216E63)](#evaluation-and-results)
@@ -107,15 +109,16 @@ These values should be interpreted with the study limitations in mind: negatives
 Python 3.12 is recommended (Python 3.10–3.12 supported by the project setup).
 
 ```bash
-git clone https://github.com/luckyjaiswal14/disaster-management.git
-cd disaster-management
+git clone https://github.com/luckyjaiswal14/Mountain-Disaster-Management.git
+cd Mountain-Disaster-Management
 
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-optional.txt   # tensorflow/keras: needed by the MLP and legacy-demo tests
 
-# Run the available automated tests
-python -m pytest -q tests
+# Run the automated tests (95 tests; all pass with the optional packages installed)
+python -m pytest -q
 ```
 
 Some pipeline stages require external datasets, local inputs under `data/external/`, and Earth Engine access. Those inputs are intentionally not included in the repository. Follow the [run checklist](docs/RUN_CHECKLIST.md) for the full setup and ordered workflow.
@@ -166,8 +169,11 @@ The dashboard visualises saved research outputs for demonstration. It is not a l
 │   └── evaluation/       # Validation, metrics and reporting
 ├── tests/                # Automated tests
 ├── main.py               # Research pipeline entry point
-└── requirements.txt      # Core Python dependencies
+├── requirements.txt      # Core Python dependencies
+└── requirements-optional.txt  # TensorFlow/Keras (MLP, legacy demo) and pyosmium
 ```
+
+Legacy synthetic-demo and earlier real-data tracks (`backend/`, `frontend/`, `models/`, `training/`, `feature_engineering/`, `evaluation/`, `data_real/`) sit at the top level because they are imported by package name; see [docs/INDEX.md](docs/INDEX.md) before renaming or moving them.
 
 ### Documentation
 
