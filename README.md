@@ -2,8 +2,6 @@
 
 ### Landslide event-day modelling with environmental and anthropogenic indicators
 
-[GitHub repository](https://github.com/luckyjaiswal14/Mountain-Disaster-Management)
-
 [![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Research status](https://img.shields.io/badge/Status-Exploratory%20Research-8A5A00)](#research-scope-and-limitations)
 [![Validation](https://img.shields.io/badge/Validation-Spatial%20Hold--out-216E63)](#evaluation-and-results)
